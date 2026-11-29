@@ -1,3 +1,7 @@
+**何时读我**：调整 ESLint、TypeScript 编译上下文或主题 Babel 构建方式时读。
+**单一事实来源**：命令只认 `package.json`；编译配置以 `tsconfig.scripts.json`、`tsconfig.e2e.json` 与 `themes/LoveIt/tsconfig.json` 为准。
+**维护边界**：本页记录 TypeScript 与静态分析体系；完整开发流程见 [开发与运维手册](development-guide.md)，CI job 见 [CI 地图](CI.md)。
+
 # TypeScript 重构与静态分析指南
 
 ---
@@ -49,7 +53,7 @@ pnpm run build:theme
 1. Prettier 格式检查
 2. ESLint 检测
 3. 主题 + scripts TypeScript 类型检查
-4. 编译 scripts → 内容契约校验与 25 个单测
+4. 编译 scripts → 内容契约校验与全部 `node:test` 单测
 5. Babel 编译主题 JS
 6. 使用 Hugo 0.169.0 构建并校验产物
 7. 生产依赖审计与 Lychee 死链检查

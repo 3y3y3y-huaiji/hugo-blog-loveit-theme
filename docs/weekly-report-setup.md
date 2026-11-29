@@ -1,3 +1,7 @@
+**何时读我**：配置周报模型、采集范围、GitHub Secrets 或排查周报任务失败时读。
+**单一事实来源**：采集用户与模型只认 `config/weekly-report.json`；写作风格只认 `prompts/weekly-report.md`；输出标记由 `scripts/generate-weekly-report.ts` 解析。
+**维护边界**：本页只管周报链路；工作流触发与权限见 [CI 地图](CI.md)，整体开发流程见 [开发与运维手册](development-guide.md)。
+
 # 周报自动生成配置
 
 本项目每周一 08:00（北京时间）自动生成一篇个人技术周报，流程是：公开 GitHub 活动采集 → OpenCode CLI + Step 5 Preview 写作 → 内容契约校验 → 创建 PR → 人工合并 → Cloudflare Pages Git 集成构建。

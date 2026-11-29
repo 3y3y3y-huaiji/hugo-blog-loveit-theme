@@ -1,3 +1,7 @@
+**何时读我**：本地开发、运行门禁、改周报链路或排查 CI / 部署问题时读。
+**单一事实来源**：命令只认 `package.json`；版本只认 `.ci-node-version` / `.node-version` / `.hugo-version`；工作流细节见 [CI 地图](CI.md)。
+**维护边界**：本手册负责整体开发与运维；部署参数见 [Cloudflare Pages 部署](cloudflare-deployment.md)，周报配置见 [周报自动生成配置](weekly-report-setup.md)。
+
 # 开发与运维手册
 
 本手册记录本站的技术架构、本地开发规范、周报生成链路与 CI/CD 流程。
@@ -44,7 +48,8 @@ hugo server -D
 | `pnpm run typecheck` | 主题 + scripts TypeScript 类型检查 |
 | `pnpm run build:scripts` | tsc 编译 `scripts/*.ts` 到 `dist/` |
 | `pnpm run verify:content` | 周报与归档文章 front matter 校验 |
-| `pnpm run test` | 内容、活动采集、周报解析单测 |
+| `pnpm run verify:docs` | 文档断链、幽灵命令、工作流登记、版本与索引同步 |
+| `pnpm run test` | 内容、活动采集、周报解析与文档门禁单测 |
 | `pnpm run collect:activity` | 采集公开 GitHub 活动，输出 JSON |
 | `pnpm run report:weekly` | 调用 OpenCode + Step 5 Preview 生成周报 |
 | `pnpm run build:theme` | Babel 编译主题 TS → JS |
@@ -63,8 +68,8 @@ hugo server -D
 1. 每周一 00:00 UTC（北京 08:00），`weekly-report.yml` 采集公开 GitHub 活动。
 2. `generate-weekly-report.ts` 在临时目录调用 OpenCode CLI + Step 5 Preview，只允许读取 `prompt.md` 与 `activity.json`。
 3. 脚本重建 front matter、校验正文与标签，写入 `content/posts/weekly-YYYY-Www.md`。
-4. workflow 再跑 `verify:content`，通过后提交并 push `main`。
-5. Cloudflare Pages Git 集成自动构建并发布。
+4. workflow 再跑 `verify:content`，通过后用 `WEEKLY_PR_TOKEN` 创建 `weekly-report/YYYY-Www` 分支和 PR。
+5. 人工合并后，Cloudflare Pages Git 集成自动构建并发布。
 
 ### 3.2 普通文章
 
@@ -90,15 +95,18 @@ pnpm run e2e
 
 ## 4. CI 流水线设计
 
-`.github/workflows/ci.yml` 包含五个任务：
+`.github/workflows/ci.yml` 包含六个任务：
 
-1. **Format / Lint / Typecheck**：Prettier → ESLint → 主题 TypeScript 类型检查
-2. **Content Contract & Tests**：内容契约 → 24 个 `node:test` 单测
-3. **Hugo Build & Artifact Contract**：编译主题 → Hugo 0.169.0 构建 → 产物契约
-4. **Production Dependency Audit**：仅审计生产依赖的高危漏洞
-5. **Site Link Integrity**：Lychee 检查 `public/` 中的站内与站外链接
+1. **static**：Prettier → ESLint → 三份 TypeScript 类型检查 → 文档门禁 `verify:docs`
+2. **content**：内容契约 → 全部 `node:test` 单测
+3. **build**：编译主题 → Hugo 0.169.0 构建 → 产物契约
+4. **audit**：仅审计生产依赖的高危漏洞
+5. **link-check**：Lychee 检查 `public/` 中的站内与站外链接
+6. **e2e**：Playwright Chromium 浏览器端到端检查
 
-`weekly-report.yml` 用 `GITHUB_TOKEN` push 不会触发 `push` workflow，因此 `ci.yml` 通过 `workflow_run` 接续检查。Cloudflare Pages 负责部署，CI 不执行 `wrangler deploy`。
+另有 `codeql.yml` 与 `scorecard.yml` 两条安全扫描，以及 `smoke.yml` 每日线上巡检，详见 [CI / CD 工作流地图](CI.md)。
+
+`weekly-report.yml` 使用 `WEEKLY_PR_TOKEN` 创建周报 PR；`ci.yml` 通过 `workflow_run` 接续检查，保证周报也有门禁。Cloudflare Pages 负责部署，CI 不执行 `wrangler deploy`。
 
 ---
 

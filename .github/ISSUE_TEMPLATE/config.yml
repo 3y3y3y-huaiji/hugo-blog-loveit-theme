@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+    - name: 线上站点
+      url: https://hugo-blog-loveit-theme.pages.dev/
+      about: 先确认问题是否已经在最新线上版本复现。
+    - name: 私下报告安全问题
+      url: https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/blob/main/SECURITY.md
+      about: 安全漏洞不要开公开 Issue，请按 SECURITY.md 私下联系。

@@ -1,0 +1,70 @@
+name: 站点问题
+description: 报告页面、搜索、主题、移动端或构建相关的异常
+title: '[Bug] '
+labels: ['bug']
+body:
+    - type: markdown
+      attributes:
+          value: |
+              感谢反馈。请先确认问题能在最新线上站点复现，并尽量附上页面链接与截图。
+    - type: input
+      id: page
+      attributes:
+          label: 页面链接
+          description: 出问题的页面 URL 或文章标题
+          placeholder: https://hugo-blog-loveit-theme.pages.dev/...
+      validations:
+          required: true
+    - type: dropdown
+      id: area
+      attributes:
+          label: 影响范围
+          options:
+              - 首页 / 导航
+              - 搜索
+              - 主题切换（亮色 / 暗色）
+              - 移动端布局
+              - 文章排版 / 代码高亮 / 数学公式
+              - 评论（Giscus）
+              - 构建 / 部署
+              - 其他
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: 复现步骤
+          description: 按顺序写清楚如何触发
+          placeholder: |
+              1. 打开 ...
+              2. 点击 ...
+              3. 看到 ...
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: 期望行为
+      validations:
+          required: true
+    - type: textarea
+      id: actual
+      attributes:
+          label: 实际行为
+          description: 可以附上控制台报错或截图
+      validations:
+          required: true
+    - type: input
+      id: environment
+      attributes:
+          label: 环境
+          description: 浏览器、操作系统、设备（桌面 / 手机）
+          placeholder: Chrome 130 / Windows 11 / 桌面端
+      validations:
+          required: false
+    - type: textarea
+      id: extra
+      attributes:
+          label: 补充信息
+      validations:
+          required: false

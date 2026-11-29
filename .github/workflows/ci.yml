@@ -75,6 +75,9 @@ jobs:
             - name: TypeScript Typecheck
               run: pnpm run typecheck
 
+            - name: Docs Invariants
+              run: pnpm run verify:docs
+
     content:
         name: Content Contract & Tests
         runs-on: ubuntu-latest

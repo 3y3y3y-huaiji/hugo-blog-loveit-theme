@@ -1,6 +1,8 @@
 # 安卓人的技术周记
 
 [![CI](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/codeql.yml/badge.svg)](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/badge)](https://scorecard.dev/viewer/?uri=github.com/3y3y3y-huaiji/hugo-blog-loveit-theme)
 [![Hugo Version](https://badgen.net/badge/Hugo/v0.169.0/blue)](https://gohugo.io/)
 [![Theme LoveIt](https://badgen.net/badge/Theme/LoveIt/orange)](https://github.com/dillonzq/LoveIt)
 [![Model Step 5 Preview](https://badgen.net/badge/Model/Step%205%20Preview/blueviolet)](https://build.nvidia.com/stepfun-ai/step-5-preview)
@@ -10,6 +12,20 @@
 > 一个个人技术周记：每周一 08:00（北京时间），GitHub Actions 用 `gh` 采集我过去一周的**公开 GitHub 活动**，交给 **OpenCode CLI + Step 5 Preview** 写成轻松随笔型周报，校验后创建 PR，人工合并后由 Cloudflare Pages Git 集成自动构建发布。
 
 🌐 **在线站点**：[https://hugo-blog-loveit-theme.pages.dev/](https://hugo-blog-loveit-theme.pages.dev/)
+
+## 文档导航
+
+| 文档 | 解决什么问题 |
+| --- | --- |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 如何参与、提 PR、跑门禁与平台红线 |
+| [SECURITY.md](SECURITY.md) | 漏洞上报渠道、响应周期与支持范围 |
+| [docs/README.md](docs/README.md) | 全部技术文档索引 |
+| [docs/CI.md](docs/CI.md) | GitHub Actions 工作流、触发条件、Secrets 与 required checks |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | 架构决策记录（哪些方案禁止回退） |
+| [docs/development-guide.md](docs/development-guide.md) | 本地开发、周报链路、CI 与故障排查 |
+| [docs/cloudflare-deployment.md](docs/cloudflare-deployment.md) | Cloudflare Pages 构建、域名与排障 |
+| [docs/weekly-report-setup.md](docs/weekly-report-setup.md) | 周报模型、采集范围与 Secrets |
+| [.agents/AGENTS.md](.agents/AGENTS.md) | AI Agent 硬约束、单一事实来源与已知陷阱 |
 
 ## 环境基线
 
@@ -32,7 +48,7 @@
 - **OpenCode + Step 5 Preview**：通过 OpenCode CLI 的 `nvidia` provider 调用 `nvidia/stepfun-ai/step-5-preview`；模型只负责写作，采集、校验、发布由确定性脚本完成。
 - **轻松随笔型风格**：语气、结构、输出格式都在 [`prompts/weekly-report.md`](prompts/weekly-report.md)。
 - **明确的失败语义**：模型超时、输出不合约、正文太短都会让任务失败；本周没有公开活动时跳过，不编造内容。
-- **完整质量门禁**：Prettier、ESLint、主题类型检查、内容契约、24 个 `node:test` 单测、Hugo 构建产物契约、生产依赖审计、Lychee 死链检查、线上冒烟。
+- **完整质量门禁**：Prettier、ESLint、主题类型检查、内容契约、文档不变量、`node:test` 单测、Hugo 构建产物契约、生产依赖审计、Lychee 死链检查、Playwright E2E、CodeQL 与 OpenSSF Scorecard。
 - **历史归档**：早期 `ai-generated-*` 文章保留在 `content/archive/`，不再新增。
 
 ## 周报生成链路
@@ -58,12 +74,17 @@ graph TD
 ```text
 hugo-blog-loveit-theme/
 ├── .agents/
-│   └── AGENTS.md                 # Agent 硬约束、分支策略与质量门禁
+│   └── AGENTS.md                 # Agent 硬约束、单一事实来源、分支策略与质量门禁
 ├── .github/
+│   ├── ISSUE_TEMPLATE/           # 站点问题 / 内容勘误 / 功能建议模板
+│   ├── PULL_REQUEST_TEMPLATE.md  # PR 摘要、验证方式与红线自查
+│   ├── dependabot.yml            # npm 与 GitHub Actions 每周依赖更新
 │   └── workflows/
-│       ├── ci.yml                # PR/Push 门禁：格式 / 内容 / 构建 / 审计 / 死链
-│       ├── weekly-report.yml     # 每周一生成周报 → 校验 → 提交
-│       └── smoke.yml             # 每日/手动线上巡检
+│       ├── ci.yml                # PR/Push 门禁：格式 / 内容 / 文档 / 构建 / 审计 / 死链 / E2E
+│       ├── weekly-report.yml     # 每周一生成周报 → 校验 → 创建 PR
+│       ├── smoke.yml             # 每日/手动线上巡检
+│       ├── codeql.yml            # JavaScript/TypeScript 静态安全分析
+│       └── scorecard.yml         # OpenSSF Scorecard 供应链安全评分
 ├── config/
 │   └── weekly-report.json        # 周报用户、模型、采集上限、排除仓库
 ├── prompts/
@@ -71,11 +92,19 @@ hugo-blog-loveit-theme/
 ├── content/
 │   ├── posts/                    # 周报与个人文章
 │   └── archive/                  # 历史 AI 自动文章归档
+├── docs/
+│   ├── README.md                 # 文档索引
+│   ├── CI.md                     # CI / CD 工作流地图
+│   ├── DECISIONS.md              # 架构决策记录（ADR）
+│   ├── development-guide.md      # 开发与运维手册
+│   ├── cloudflare-deployment.md  # Pages 部署
+│   └── weekly-report-setup.md    # 周报配置
 ├── scripts/
 │   ├── collect-github-activity.ts
 │   ├── generate-weekly-report.ts
 │   ├── verify-content.ts
 │   ├── verify-build.ts
+│   ├── verify-docs.ts            # 文档不变量门禁
 │   ├── smoke.ts
 │   ├── check-env.ts
 │   ├── serve-public.ts
@@ -85,7 +114,8 @@ hugo-blog-loveit-theme/
 ├── dist/                         # tsc 编译输出（gitignored）
 ├── tsconfig.scripts.json
 ├── themes/LoveIt/                # vendored 主题（含 TypeScript 源码）
-├── docs/                         # 项目文档
+├── CONTRIBUTING.md               # 贡献指南（含 English 版本）
+├── SECURITY.md                   # 安全政策
 ├── hugo.toml
 ├── package.json
 └── .node-version / .ci-node-version / .hugo-version
@@ -127,14 +157,16 @@ Pages 项目使用 Git 集成，不需要 `wrangler deploy`，也不需要 Cloud
 
 | Job | 内容 |
 | --- | --- |
-| `static` | Prettier → ESLint → 主题 + scripts TypeScript 类型检查 |
-| `content` | 编译 scripts → 内容契约 → 25 个 `node:test` 单测 |
+| `static` | Prettier → ESLint → 主题 + scripts + e2e TypeScript 类型检查 → 文档不变量 `verify:docs` |
+| `content` | 编译 scripts → 内容契约 → 全部 `node:test` 单测 |
 | `build` | 编译 scripts → Babel 编译主题 → Hugo 0.169.0 构建 → 产物契约 |
 | `audit` | 只审计生产依赖的高危漏洞 |
 | `link-check` | Lychee 死链检查（排除归档与外部站点） |
 | `e2e` | Playwright Chromium 浏览器端到端检查（导航、搜索、主题、移动端、404） |
 
-PR 与 push 都会跑；Cloudflare Pages 负责部署。`weekly-report.yml` 用 `GITHUB_TOKEN` push 不会触发 `push` workflow，所以 `ci.yml` 通过 `workflow_run` 接续检查。
+PR 与 push 都会跑；Cloudflare Pages 负责部署。`weekly-report.yml` 使用 `WEEKLY_PR_TOKEN` 创建周报 PR，`ci.yml` 通过 `workflow_run` 接续检查。
+
+另有三条独立工作流：`smoke.yml` 每日线上巡检，`codeql.yml` 与 `scorecard.yml` 做安全扫描；Dependabot 每周检查 npm 与 GitHub Actions 依赖。完整触发矩阵见 [docs/CI.md](docs/CI.md)。
 
 ## 本地开发
 
@@ -150,8 +182,9 @@ pnpm run collect:activity -- --now 2026-11-12T12:00:00+08:00
 pnpm run report:weekly
 
 # 本地门禁
-pnpm run check       # 格式 + ESLint + 类型检查 + 单测 + 内容契约
+pnpm run check       # 格式 + ESLint + 类型检查 + 单测 + 内容契约 + 文档门禁
 pnpm run check:full  # check + Hugo 构建 + 产物契约（需 Hugo 0.169.0）
+pnpm run verify:docs # 只跑文档不变量
 
 # 浏览器 E2E（首次安装 Chromium）
 pnpm run e2e:install

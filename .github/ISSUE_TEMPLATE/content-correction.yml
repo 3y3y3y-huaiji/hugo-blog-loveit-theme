@@ -1,0 +1,48 @@
+name: 内容勘误
+description: 指出文章中的错别字、事实错误、代码或链接失效
+title: '[Content] '
+labels: ['content']
+body:
+    - type: input
+      id: article
+      attributes:
+          label: 文章链接或标题
+          placeholder: https://hugo-blog-loveit-theme.pages.dev/...
+      validations:
+          required: true
+    - type: dropdown
+      id: kind
+      attributes:
+          label: 问题类型
+          options:
+              - 错别字 / 标点
+              - 事实错误
+              - 代码不能运行或结果不符
+              - 链接失效
+              - 排版 / 数学公式渲染
+              - 图片缺失或描述有误
+              - 其他
+      validations:
+          required: true
+    - type: textarea
+      id: location
+      attributes:
+          label: 具体位置
+          description: 引用原文片段或小节标题，方便定位
+          placeholder: 「## 技术上最有意思的两件事」第二段……
+      validations:
+          required: true
+    - type: textarea
+      id: suggestion
+      attributes:
+          label: 建议修正
+          description: 如果有正确写法、可运行代码或有效链接，请一并给出
+      validations:
+          required: false
+    - type: textarea
+      id: evidence
+      attributes:
+          label: 依据 / 参考链接
+          description: 事实错误请附上权威来源
+      validations:
+          required: false
