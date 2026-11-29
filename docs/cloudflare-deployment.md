@@ -1,3 +1,7 @@
+**何时读我**：配置 Pages 构建、绑定域名、调整响应头缓存或排查线上构建失败时读。
+**单一事实来源**：构建命令与输出目录以 Pages 项目设置为准；`baseURL` 只认 `hugo.toml`；版本只认 `.node-version` / `.hugo-version`。
+**维护边界**：本页只管 Cloudflare Pages；GitHub Actions 工作流见 [CI 地图](CI.md)，本地构建见 [开发与运维手册](development-guide.md)。
+
 # ☁️ Cloudflare Pages 部署指南
 
 本站通过 Cloudflare Pages 的 GitHub 集成部署，仓库无需保存 Cloudflare API Token。
@@ -42,11 +46,11 @@
 
 1. 从 `main` 创建 Feature 分支并提交修改；
 2. 推送分支并创建 Pull Request；
-3. GitHub Actions 执行 Prettier、ESLint、类型检查、内容契约、单测、Hugo 构建、产物契约、依赖审计和死链检查；
+3. GitHub Actions 执行 Prettier、ESLint、类型检查、文档门禁、内容契约、单测、Hugo 构建、产物契约、依赖审计、死链检查与浏览器 E2E；
 4. Cloudflare Pages 生成 Preview URL；
 5. 合并到 `main` 后，Pages 自动构建并发布到生产域名。
 
-周报任务每周一 08:00（北京时间）生成 `content/posts/weekly-YYYY-Www.md` 并 push `main`，随后同样由 Pages 构建发布；`ci.yml` 通过 `workflow_run` 对周报提交补跑检查。
+周报任务每周一 08:00（北京时间）生成 `content/posts/weekly-YYYY-Www.md`，用 `WEEKLY_PR_TOKEN` 创建 `weekly-report/*` 分支和 PR；人工合并后由 Pages 构建发布，`ci.yml` 通过 `workflow_run` 对周报提交补跑检查。
 
 ---
 

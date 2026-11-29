@@ -1,0 +1,43 @@
+name: Security · CodeQL
+run-name: Security CodeQL · ${{ github.ref_name }}
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+    schedule:
+        # 每周一 03:17 UTC 定期扫描，捕捉依赖与规则更新后的新告警。
+        - cron: '17 3 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: codeql-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    analyze:
+        name: CodeQL (javascript-typescript)
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        permissions:
+            security-events: write
+            actions: read
+            contents: read
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7
+
+            - name: Initialize CodeQL
+              uses: github/codeql-action/init@v4
+              with:
+                  languages: javascript-typescript
+                  build-mode: none
+
+            - name: Perform CodeQL Analysis
+              uses: github/codeql-action/analyze@v4
+              with:
+                  category: '/language:javascript-typescript'

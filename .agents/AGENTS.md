@@ -9,8 +9,9 @@
 - **技术栈**：Hugo Extended 0.169.0 + LoveIt 主题（TypeScript 构建）+ OpenCode CLI + Step 5 Preview
 - **站点地址**：https://hugo-blog-loveit-theme.pages.dev/
 - **部署方式**：Cloudflare Pages Git 集成（push `main` 触发构建，零 API Token）
-- **CI 质量体系**：`.github/workflows/ci.yml`（Prettier、ESLint、TypeScript 类型检查、内容契约、单测、Hugo 构建、产物契约、生产依赖审计、Lychee 死链检查、Playwright E2E）
+- **CI 质量体系**：`.github/workflows/ci.yml`（Prettier、ESLint、TypeScript 类型检查、内容契约、文档不变量、单测、Hugo 构建、产物契约、生产依赖审计、Lychee 死链检查、Playwright E2E）；安全扫描见 `codeql.yml` 与 `scorecard.yml`
 - **历史内容**：`content/archive/ai-generated-*` 是早期 RSS 自动发文，保留归档，不再新增
+- **文档导航**：[docs/README.md](../docs/README.md)（索引）、[docs/CI.md](../docs/CI.md)（工作流地图）、[docs/DECISIONS.md](../docs/DECISIONS.md)（ADR）、[CONTRIBUTING.md](../CONTRIBUTING.md)、[SECURITY.md](../SECURITY.md)
 
 ## 2. Git 分支与安全策略
 
@@ -73,13 +74,18 @@
 | `scripts/select-nvidia-key.ts` | 多把 NVIDIA key 顺序探测，选出可用 key 写入 `GITHUB_ENV` |
 | `scripts/generate-weekly-report.ts` | OpenCode 权限、`.weekly-report/` 临时文件、模型调用、front matter 与落盘 |
 | `scripts/verify-content.ts` | 周报与归档文章的硬性契约 |
+| `scripts/verify-docs.ts` | 文档断链、幽灵命令、工作流登记、版本与索引同步；不要为了过门禁删检查或扩大忽略名单 |
+| `docs/CI.md` | 工作流清单必须与 `.github/workflows/` 一一对应 |
+| `docs/DECISIONS.md` | 记录不可回退的架构决定；回退任何一条前先更新 ADR |
+| `.github/workflows/codeql.yml`、`.github/workflows/scorecard.yml` | 安全扫描，只读仓库并上传 SARIF，不参与部署 |
+| `.github/dependabot.yml` | npm 与 GitHub Actions 每周依赖更新 |
 | `scripts/serve-public.ts` | E2E 用的本地静态服务器，服务 `public/` 与 404 |
 | `playwright.config.ts` / `e2e/*.spec.ts` | 浏览器端到端检查；改导航、搜索、主题或移动端后必须跑 |
 | `.github/workflows/weekly-report.yml` | 持有 `contents/actions: write`，使用 `GH_PAT`、`WEEKLY_PR_TOKEN` 与 `NVIDIA_API_KEY`；用 PAT 创建周报 PR，不直推 `main` |
 | `.github/workflows/ci.yml` | PR 门禁；不要在多个 workflow 里重复触发部署 |
 | `themes/LoveIt/**` | 主题源码；改动后必须重新执行 `build:theme` |
 
-**单一事实来源**：站点地址只有 `hugo.toml` 的 `baseURL`；CI Node 版本只有 `.ci-node-version`；Pages Node 版本只有 `.node-version`；Hugo 版本只有 `.hugo-version`；周报范围只有 `config/weekly-report.json`；写作风格只有 `prompts/weekly-report.md`；内容契约只有 `scripts/verify-content.ts`。
+**单一事实来源**：站点地址只有 `hugo.toml` 的 `baseURL`；CI Node 版本只有 `.ci-node-version`；Pages Node 版本只有 `.node-version`；Hugo 版本只有 `.hugo-version`；周报范围只有 `config/weekly-report.json`；写作风格只有 `prompts/weekly-report.md`；内容契约只有 `scripts/verify-content.ts`；文档不变量只有 `scripts/verify-docs.ts`；工作流清单只有 `docs/CI.md`。
 
 ## 6. 环境与版本
 
@@ -100,6 +106,7 @@ pnpm run build:scripts  # tsc 编译 scripts/*.ts 到 dist/
 pnpm run typecheck      # 主题 + scripts TypeScript 类型检查
 pnpm run test           # 25 个 node:test 单测（先编译 scripts）
 pnpm run verify:content # 内容契约（周报 + 归档文章）
+pnpm run verify:docs    # 文档断链、幽灵命令、工作流登记、版本与索引同步
 pnpm run env:check      # 核对本机环境与依赖版本
 pnpm run build          # build:theme + hugo --gc --minify（Hugo 0.169.0）
 pnpm run verify:build   # 构建产物契约
@@ -110,10 +117,11 @@ pnpm run e2e:install    # 首次安装 Playwright Chromium
 pnpm run e2e            # 浏览器端到端检查（需先 hugo build 生成 public/）
 ```
 
-- `pnpm run check` = format + lint + typecheck + test + verify:content，提交前必须通过。
+- `pnpm run check` = format + lint + typecheck + test + verify:content + verify:docs，提交前必须通过。
 - `pnpm run check:full` = check + build + verify:build，改主题/布局/Hugo 配置时必须通过。
 - 改导航、搜索、主题切换、移动端菜单或 404 时必须跑 `pnpm run e2e`。
 - 新增纯函数、解析器、校验规则必须补 `node:test` 单测；不要为了过门禁降低校验强度。
+- 新增或删除 `docs/*.md`、新增工作流、修改版本文件时，`verify:docs` 必须保持通过。
 
 ## 8. 已知陷阱
 
@@ -132,6 +140,9 @@ pnpm run e2e            # 浏览器端到端检查（需先 hugo build 生成 pu
 - **历史内容不满足新契约。** 归档文章存在空 `description`、YAML front matter、正文极短等情况；校验脚本只告警，不要批量改写。
 - **`pages.dev` 可能拦截 CI 机房 IP。** 冒烟返回 403 不一定是站点坏了；用 `SITE_ORIGIN` 指向可达的预览地址复核。
 - **本周无公开活动时周报会跳过。** 不要为了“有产出”让模型编造活动。
+- **文档漂移由 `verify:docs` 拦截。** 新增文档要登记 `docs/README.md`，新增工作流要登记 `docs/CI.md`，改版本文件要同步 `docs/CI.md`；不要扩大忽略名单或删检查。
+- **`.agents/AGENTS.md` 上限 200 行。** 细节写进 `docs/`，这里只留硬约束、SSOT 与导航。
+- **CodeQL / Scorecard 不参与部署。** 它们需要 `security-events: write` 与 `id-token: write`，失败不应阻塞 Pages 构建，但会出现在 Security 告警里。
 
 ## 9. 文档维护
 
@@ -139,7 +150,18 @@ pnpm run e2e            # 浏览器端到端检查（需先 hugo build 生成 pu
 
 - 域名、部署方式或 Pages 配置 → `README.md`、`docs/cloudflare-deployment.md`、
   `docs/development-guide.md` 与本文件
-- 模型、OpenCode 版本或采集范围 → `README.md` 与本文件的「项目概述」「周报生成链路」
+- 模型、OpenCode 版本或采集范围 → `README.md`、`docs/weekly-report-setup.md`、`docs/CI.md` 与本文件
 - 周报风格或输出标记 → `prompts/weekly-report.md` 与本文件
-- 质量门禁命令或 CI job → `README.md` 与本文件的命令表
-- 新增目录或脚本 → `README.md` 的「项目结构」
+- 质量门禁命令或 CI job → `README.md`、`docs/CI.md`、`docs/development-guide.md` 与本文件
+- 新增目录、脚本或文档 → `README.md` 的「项目结构」、`docs/README.md` 的索引
+- 新增或删除 `.github/workflows/*.yml` → `docs/CI.md`（`verify:docs` 强制）
+- 版本文件（`.ci-node-version` / `.node-version` / `.hugo-version`）→ `docs/CI.md` 的版本表（`verify:docs` 强制）
+- 改架构或替换底层方案 → 先写 `docs/DECISIONS.md` 的新 ADR，再动代码
+
+## 10. Trae Agent 必看（仅限 Trae 执行环境）
+
+- **只推分支、不代开 PR**：本环境 GitHub 凭据通常只有 push 权限，`gh pr create` 可能返回 403；不要换账号或反复重试。
+- **交付方式**：推送 `trae/*` 分支后，把对比链接
+  `https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/compare/main...<fork-owner>:<branch>?expand=1`
+  连同建议标题与描述交给用户，由用户点击 “Create pull request”。
+- **其他规则**（分支、提交、门禁、内容红线、文档同步）仍以本文件前 9 节为准，不因本环境例外而放宽。
