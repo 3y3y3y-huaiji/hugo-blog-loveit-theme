@@ -1,0 +1,17 @@
+# Content License · 内容许可协议
+
+本仓库 `content/` 目录下的原创博客文章、随笔与周报内容默认采用 **知识共享署名 4.0 国际许可协议（CC BY 4.0）** 发布。
+
+- 中文摘要：<https://creativecommons.org/licenses/by/4.0/deed.zh-hans>
+- 完整法律文本：<https://creativecommons.org/licenses/by/4.0/legalcode>
+
+你可以自由分享与演绎，只需保留原作者署名与原文链接，并注明是否做了修改。
+
+---
+
+Original blog posts, essays, and weekly notes under `content/` are licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** unless otherwise noted.
+
+- Human-readable summary: <https://creativecommons.org/licenses/by/4.0/>
+- Legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>
+
+Repository source code, scripts, and theme customizations are dual-licensed under `Apache-2.0 OR MulanPSL-2.0` (see [LICENSE](LICENSE) and [LICENSE-MULAN](LICENSE-MULAN)).

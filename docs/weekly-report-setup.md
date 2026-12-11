@@ -53,7 +53,7 @@
 
 Cloudflare Pages 使用 Git 集成，不需要 `CLOUDFLARE_API_TOKEN` 或 `CLOUDFLARE_ACCOUNT_ID`。
 
-可选仓库变量 `SITE_ORIGIN` 用于部署后冒烟，默认 `https://hugo-blog-loveit-theme.pages.dev`。
+可选仓库变量 `SITE_ORIGIN` 用于部署后冒烟，默认 `https://blog.sumingkai.de5.net`。
 
 ---
 

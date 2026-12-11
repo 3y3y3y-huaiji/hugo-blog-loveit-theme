@@ -73,13 +73,13 @@ jobs:
                   CF_PAGES_PROJECT: ${{ inputs.project }}
                   CF_ANALYTICS_DAYS: ${{ inputs.days || '7' }}
                   CF_DEPLOYMENT_ID: ${{ inputs.deployment_id }}
-                  CF_OPS_OUT_DIR: .cf-ops-output
+                  CF_OPS_OUT_DIR: cf-ops-output
 
             - name: Upload Cloudflare Report Artifact
               if: always()
               uses: actions/upload-artifact@v7
               with:
                   name: cloudflare-ops-report
-                  path: .cf-ops-output/
+                  path: cf-ops-output/
                   if-no-files-found: warn
                   retention-days: 14
