@@ -1,7 +1,9 @@
 ---
 title: "历史文章归档"
 description: "早期自动化早报、技术随笔与博客旧文的历史归档。"
-hiddenFromHomePage: true
+type: blog
+cascade:
+  type: blog
 ---
 
 这里收录了博客早期自动生成的科技早报、技术随笔和旧版文章，仅作归档保存。新的个人技术周记会持续发布在「文章」栏目。旧的站内链接会通过 Hugo alias 自动跳转到对应归档页。

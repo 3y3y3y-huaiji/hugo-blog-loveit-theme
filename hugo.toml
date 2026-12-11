@@ -1,119 +1,87 @@
 baseURL = 'https://blog.sumingkai.de5.net/'
-locale = 'zh-CN'
-defaultContentLanguage = 'zh-CN'
+defaultContentLanguage = 'zh-cn'
 title = '安卓人的技术周记'
-theme = 'LoveIt'
+theme = 'hextra'
 enableRobotsTXT = true
 hasCJKLanguage = true
 
 [languages]
-  [languages.zh-CN]
+  [languages.zh-cn]
     locale = 'zh-CN'
     label = '简体中文'
     weight = 1
+    title = '安卓人的技术周记'
 
 [params]
-  version = "0.3.X"
-  fingerprint = "sha256"
-  mainSections = ["posts"]
-  title = "安卓人的技术周记"
   description = "聚焦 Lean 4 形式化验证、几何深度学习与编译器/系统工程的个人技术周记。"
   keywords = ["个人博客", "技术周记", "Lean 4", "Mathlib4", "几何深度学习", "编译器", "开源"]
   images = ["images/og-cover.png"]
-  
-  [params.author]
-    name = "安卓人"
-    email = "sumingkai1@outlook.com"
-    link = "https://github.com/3y3y3y-huaiji"
-  
-  [params.app]
-    title = "安卓人的技术周记"
-    themeColor = "#ffffff"
-    tileColor = "#f5f5f5"
-    iconColor = "#5bbad5"
+  mainSections = ["posts"]
+  displayUpdatedDate = true
+  dateFormat = "2006-01-02"
+  externalLinkDecoration = true
 
-  [params.seo]
-    image = "images/og-cover.png"
-    thumbnailUrl = "images/avatar.webp"
+  [params.navbar]
+    displayTitle = true
+    displayLogo = false
+    width = "wide"
+
+  [params.theme]
+    default = "system"
+    displayToggle = true
+
+  [params.footer]
+    enable = true
+    displayCopyright = true
+    displayPoweredBy = true
+    width = "normal"
 
   [params.search]
     enable = true
-    type = "lunr"
-    contentLength = 3000
-    placeholder = "搜索文章..."
-    maxResultLength = 50
-    snippetLength = 300
-    highlightTag = "em"
-    absoluteURL = false
-  
-  [params.header]
-    desktopMode = "fixed"
-    mobileMode = "auto"
-    themeChangeMode = "switch"
-    [params.header.title]
-      logo = ""
-      name = "安卓人的技术周记"
-      pre = ""
-      post = ""
-  
-  [params.footer]
-    enable = true
-    custom = ''
-    hugo = true
-    copyright = true
-    author = true
-    since = 2025
-    icp = ""
-    license = '<a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>'
-  
-  [params.section]
-    paginate = 20
-    dateFormat = "01-02"
-    rss = 10
-  
-  [params.list]
-    paginate = 20
-    dateFormat = "01-02"
-    rss = 10
-  
-  [params.home]
-    rss = 10
-    [params.home.profile]
+    type = "flexsearch"
+    [params.search.flexsearch]
+      index = "content"
+      tokenize = "forward"
+
+  [params.math]
+    engine = "katex"
+
+  [params.blog]
+    [params.blog.list]
+      displayTags = true
+      sortBy = "date"
+      sortOrder = "desc"
+      pagerSize = 20
+    [params.blog.article]
+      displayPagination = true
+
+  [params.toc]
+    displayTags = true
+
+  [params.highlight]
+    [params.highlight.copy]
       enable = true
-      gravatarEmail = ""
-      avatarURL = "images/avatar.webp"
-      title = "安卓人的技术周记"
-      subtitle = "Lean 4 · 几何深度学习 · 编译器与系统工程"
-      typeit = false
-      social = true
-      disclaimer = ""
-    [params.home.posts]
-      enable = true
-      paginate = 8
+      display = "hover"
 
-  [params.social]
-    GitHub = "3y3y3y-huaiji"
-    Email = "sumingkai1@outlook.com"
+  [params.page]
+    width = "normal"
 
-  [params.page.math]
+  [params.imageZoom]
     enable = true
 
-[params.page.comment]
-  enable = true
-  [params.page.comment.giscus]
+  [params.comments]
     enable = true
-    repo = "3y3y3y-huaiji/hugo-blog-loveit-theme"
-    repoId = "R_kgDOQVvNeg"
-    category = "Announcements"
-    categoryId = "DIC_kwDOQVvNes4DNE5R"
-    lang = "zh-CN"
-    mapping = "title"
-    reactionsEnabled = "1"
-    emitMetadata = "1"
-    inputPosition = "top"
-    lazyLoading = true
-    lightTheme = "github-light"
-    darkTheme = "github-dark"
+    type = "giscus"
+    [params.comments.giscus]
+      repo = "3y3y3y-huaiji/hugo-blog-loveit-theme"
+      repoId = "R_kgDOQVvNeg"
+      category = "Announcements"
+      categoryId = "DIC_kwDOQVvNes4DNE5R"
+      mapping = "title"
+      reactionsEnabled = "1"
+      emitMetadata = "1"
+      inputPosition = "top"
+      lang = "zh-CN"
 
 [menu]
   [[menu.main]]
@@ -141,13 +109,22 @@ hasCJKLanguage = true
     identifier = "about"
     name = "关于"
     url = "/about/"
+  [[menu.main]]
+    weight = 6
+    name = "Search"
+    [menu.main.params]
+      type = "search"
+  [[menu.main]]
+    weight = 7
+    name = "GitHub"
+    url = "https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme"
+    [menu.main.params]
+      icon = "github"
 
 [markup]
   [markup.highlight]
     codeFences = true
     guessSyntax = true
-    lineNos = true
-    lineNumbersInTable = true
     noClasses = false
   [markup.goldmark]
     [markup.goldmark.extensions]
@@ -158,6 +135,11 @@ hasCJKLanguage = true
       table = true
       taskList = true
       typographer = true
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [['\[', '\]'], ['$$', '$$']]
+          inline = [['\(', '\)'], ['$', '$']]
     [markup.goldmark.renderer]
       unsafe = true
   [markup.tableOfContents]
@@ -201,12 +183,3 @@ hasCJKLanguage = true
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]
   term = ["HTML"]
-
-[params.cdn]
-  # 留空表示使用主题内置的本地静态资源，避免第三方 CDN 在境内不稳定。
-  data = ""
-
-[params.static]
-  [params.static.lunr]
-    target = "lib/lunr"
-    include = "*.js"

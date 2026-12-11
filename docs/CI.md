@@ -24,7 +24,7 @@ Actions 按职责拆成七条工作流。PR 门禁、Pages 发布、定时周报
 | --- | --- |
 | `static` | Prettier → ESLint → 三份 TypeScript 类型检查 → `verify:docs` |
 | `content` | 编译 scripts → 内容契约 → 全部 `node:test` 单测 |
-| `build` | 编译 scripts → Babel 编译主题 → Hugo 0.169.0 构建 → 产物契约 → 上传 `public/` |
+| `build` | 编译 scripts → Babel 编译主题 → Hugo 0.172.0 构建 → 产物契约 → 上传 `public/` |
 | `audit` | `pnpm audit` 只审计生产依赖的高危漏洞 |
 | `link-check` | Lychee 检查构建产物中的站内与站外链接（排除归档与已知外部站点） |
 | `e2e` | 下载 `public/`、安装 Chromium，跑首页/导航/搜索/主题/移动端/404 |
@@ -42,10 +42,10 @@ Actions 按职责拆成七条工作流。PR 门禁、Pages 发布、定时周报
 | --- | --- | --- |
 | CI Node.js | 26.13.1 | `.ci-node-version` |
 | Cloudflare Pages Node.js | 24 | `.node-version` |
-| Hugo Extended | 0.169.0 | `.hugo-version` |
+| Hugo Extended | 0.172.0 | `.hugo-version` |
 | pnpm | 11.22.0 | `package.json` 的 `packageManager` |
 
-Cloudflare Pages 未设置 `HUGO_VERSION` 时使用平台默认版本（当前 0.147.7）；模板兼容 0.140+，与 CI 对齐可设 `HUGO_VERSION=0.169.0`。
+Cloudflare Pages 未设置 `HUGO_VERSION` 时使用平台默认版本（当前 0.147.7）；模板兼容 0.140+，与 CI 对齐可设 `HUGO_VERSION=0.172.0`。
 
 ## Secrets / Variables
 

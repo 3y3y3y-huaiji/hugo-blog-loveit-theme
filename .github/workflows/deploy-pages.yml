@@ -38,9 +38,6 @@ jobs:
             - name: Install Dependencies
               run: pnpm install --frozen-lockfile --ignore-scripts
 
-            - name: Build Theme JS
-              run: pnpm run build:theme
-
             - name: Read Hugo Version
               id: hugo_ver
               run: echo "version=$(tr -d '\r\n' < .hugo-version)" >> "$GITHUB_OUTPUT"

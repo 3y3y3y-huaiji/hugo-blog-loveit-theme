@@ -6,7 +6,7 @@
 
 - **站长**：安卓人
 - **定位**：个人技术周记。每周记录我在 GitHub 上的公开活动、代码决策、踩坑和下周打算。
-- **技术栈**：Hugo Extended 0.169.0 + LoveIt 主题（TypeScript 构建）+ OpenCode CLI + Step 5 Preview
+- **技术栈**：Hugo Extended 0.172.0 + Hextra 主题（构建期 KaTeX）+ OpenCode CLI + Step 5 Preview
 - **站点地址**：https://blog.sumingkai.de5.net/
 - **部署方式**：Cloudflare Pages Git 集成（push `main` 触发构建，零 API Token）
 - **CI 质量体系**：`.github/workflows/ci.yml`（Prettier、ESLint、TypeScript 类型检查、内容契约、文档不变量、单测、Hugo 构建、产物契约、生产依赖审计、Lychee 死链检查、Playwright E2E）；安全扫描见 `codeql.yml` 与 `scorecard.yml`
@@ -83,7 +83,7 @@
 | `playwright.config.ts` / `e2e/*.spec.ts` | 浏览器端到端检查；改导航、搜索、主题或移动端后必须跑 |
 | `.github/workflows/weekly-report.yml` | 持有 `contents/actions: write`，使用 `GH_PAT`、`WEEKLY_PR_TOKEN` 与 `NVIDIA_API_KEY`；用 PAT 创建周报 PR，不直推 `main` |
 | `.github/workflows/ci.yml` | PR 门禁；不要在多个 workflow 里重复触发部署 |
-| `themes/LoveIt/**` | 主题源码；改动后必须重新执行 `build:theme` |
+| `themes/hextra/**` | Vendored Hextra 主题源码（v0.13.0） |
 
 **单一事实来源**：站点地址只有 `hugo.toml` 的 `baseURL`；CI Node 版本只有 `.ci-node-version`；Pages Node 版本只有 `.node-version`；Hugo 版本只有 `.hugo-version`；周报范围只有 `config/weekly-report.json`；写作风格只有 `prompts/weekly-report.md`；内容契约只有 `scripts/verify-content.ts`；文档不变量只有 `scripts/verify-docs.ts`；工作流清单只有 `docs/CI.md`。
 
@@ -108,7 +108,7 @@ pnpm run test           # 25 个 node:test 单测（先编译 scripts）
 pnpm run verify:content # 内容契约（周报 + 归档文章）
 pnpm run verify:docs    # 文档断链、幽灵命令、工作流登记、版本与索引同步
 pnpm run env:check      # 核对本机环境与依赖版本
-pnpm run build          # build:theme + hugo --gc --minify（Hugo 0.169.0）
+pnpm run build          # hugo --gc --minify（Hugo 0.172.0）
 pnpm run verify:build   # 构建产物契约
 pnpm run audit          # 生产依赖高危漏洞
 pnpm run smoke          # 线上冒烟（可设 SITE_ORIGIN）
