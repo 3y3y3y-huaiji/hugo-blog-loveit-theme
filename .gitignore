@@ -45,3 +45,4 @@ node_modules/
 # Weekly report scratch files
 .weekly-report/
 .cf-ops-output/
+cf-ops-output/
