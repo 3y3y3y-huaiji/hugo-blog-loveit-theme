@@ -13,7 +13,7 @@ hasCJKLanguage = true
     title = '安卓人的博客'
 
 [params]
-  description = "记录形式化验证、数学与 AI 研究、系统工程与日常折腾的个人技术博客。"
+  description = "安卓人的个人博客。"
   keywords = ["个人博客", "技术博客", "Lean 4", "Mathlib4", "数学", "AI", "系统工程", "开源"]
   images = ["images/og-cover.png"]
   mainSections = ["posts"]
