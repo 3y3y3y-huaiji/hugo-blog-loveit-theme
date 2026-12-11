@@ -1,20 +1,18 @@
 {
     "name": "hugo-blog-loveit-theme",
     "version": "1.0.0",
-    "description": "安卓人的个人技术周记，基于 Hugo 与 LoveIt 构建，由 OpenCode + Step 5 Preview 生成周报，托管于 Cloudflare Pages。",
+    "description": "安卓人的个人技术周记，基于 Hugo 与 Hextra 构建，由 OpenCode + Step 5 Preview 生成周报，通过 GitHub Actions 部署至 Cloudflare Pages。",
     "packageManager": "pnpm@11.22.0",
     "engines": {
         "node": ">=24"
     },
     "scripts": {
         "lint:scripts": "eslint scripts e2e playwright.config.ts --max-warnings 0",
-        "lint:theme": "eslint themes/LoveIt/src/js",
-        "lint": "pnpm run lint:scripts && pnpm run lint:theme",
+        "lint": "pnpm run lint:scripts",
         "build:scripts": "tsc -p tsconfig.scripts.json",
-        "typecheck:theme": "tsc --project themes/LoveIt/tsconfig.json --noEmit",
         "typecheck:scripts": "tsc -p tsconfig.scripts.json --noEmit",
         "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
-        "typecheck": "pnpm run typecheck:theme && pnpm run typecheck:scripts && pnpm run typecheck:e2e",
+        "typecheck": "pnpm run typecheck:scripts && pnpm run typecheck:e2e",
         "format": "prettier --write \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"config/**/*.json\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
         "format:check": "prettier --check \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"config/**/*.json\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
         "test": "pnpm run build:scripts && node --test dist/verify-content.test.js dist/verify-build.test.js dist/verify-docs.test.js dist/smoke.test.js dist/serve-public.test.js dist/collect-github-activity.test.js dist/generate-weekly-report.test.js dist/nvidia-key-pool.test.js dist/cf-ops.test.js",
@@ -29,8 +27,7 @@
         "serve:public": "pnpm run build:scripts && node dist/serve-public.js",
         "e2e": "playwright test",
         "e2e:install": "playwright install chromium",
-        "build:theme": "babel themes/LoveIt/src/js --out-file themes/LoveIt/assets/js/theme.js --extensions \".ts\" --presets @babel/preset-env,@babel/preset-typescript",
-        "build": "pnpm run build:theme && hugo --gc --minify",
+        "build": "hugo --gc --minify",
         "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run verify:content && pnpm run verify:docs",
         "check:full": "pnpm run check && pnpm run build && pnpm run verify:build",
         "cf:ops": "pnpm run build:scripts && node dist/cf-ops.js"
@@ -42,7 +39,7 @@
     "keywords": [
         "hugo",
         "blog",
-        "loveit",
+        "hextra",
         "weekly-report",
         "github-actions",
         "opencode",

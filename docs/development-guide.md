@@ -10,8 +10,8 @@
 
 ## 1. 技术栈概述
 
-* **静态站点生成器：** Hugo Extended 0.169.0（CI 验证版本；Cloudflare Pages 未设 `HUGO_VERSION` 时使用默认 0.147.7，模板兼容 0.140+）
-* **主题：** LoveIt（局部 TypeScript 重写，Babel 编译）
+* **静态站点生成器：** Hugo Extended 0.172.0（CI 验证版本；Cloudflare Pages 未设 `HUGO_VERSION` 时使用默认 0.147.7，模板兼容 0.140+）
+* **主题：** Hextra v0.13.0（内置 FlexSearch 与构建期 KaTeX 数学公式预渲染）
 * **周报脚本：** Node.js + TypeScript（`tsc` 编译到 `dist/`）+ GitHub CLI
 * **写作 agent：** OpenCode CLI 2.2.7 + Step 5 Preview（`nvidia/stepfun-ai/step-5-preview`）
 * **CI：** GitHub Actions（Node.js 26.13.1、pnpm 11.22.0）
@@ -26,13 +26,12 @@
 
 - 本机全局 Node.js 26.13.1（CI 使用 `.ci-node-version` 固定 26.13.1；Cloudflare Pages 读取 `.node-version` 的 `24` 并自动安装依赖）
 - 全局 pnpm 11.22.0
-- Hugo Extended 0.169.0
+- Hugo Extended 0.172.0
 - GitHub CLI（本地采集活动）
 - OpenCode CLI 2.2.7（本机 Windows 上 native binary 不兼容，建议 WSL/CI）
 
 ```bash
 pnpm install
-pnpm run build:theme
 hugo server -D
 ```
 
@@ -52,7 +51,6 @@ hugo server -D
 | `pnpm run test` | 内容、活动采集、周报解析与文档门禁单测 |
 | `pnpm run collect:activity` | 采集公开 GitHub 活动，输出 JSON |
 | `pnpm run report:weekly` | 调用 OpenCode + Step 5 Preview 生成周报 |
-| `pnpm run build:theme` | Babel 编译主题 TS → JS |
 | `pnpm run build` | 编译主题并执行 Hugo 构建 |
 | `pnpm run smoke` | 线上冒烟（可用 `SITE_ORIGIN` 指定目标） |
 | `pnpm run e2e:install` | 安装 Playwright Chromium（首次或版本更新后） |
@@ -99,7 +97,7 @@ pnpm run e2e
 
 1. **static**：Prettier → ESLint → 三份 TypeScript 类型检查 → 文档门禁 `verify:docs`
 2. **content**：内容契约 → 全部 `node:test` 单测
-3. **build**：编译主题 → Hugo 0.169.0 构建 → 产物契约
+3. **build**：编译主题 → Hugo 0.172.0 构建 → 产物契约
 4. **audit**：仅审计生产依赖的高危漏洞
 5. **link-check**：Lychee 检查 `public/` 中的站内与站外链接
 6. **e2e**：Playwright Chromium 浏览器端到端检查
@@ -114,7 +112,7 @@ pnpm run e2e
 
 ### 本地找不到 `hugo`
 
-安装 Hugo Extended 0.169.0 并加入 PATH，或使用与 CI/Pages 相同的版本。
+安装 Hugo Extended 0.172.0 并加入 PATH，或使用与 CI/Pages 相同的版本。
 
 ### 周报任务提示缺少 GH_PAT
 

@@ -26,8 +26,7 @@ module.exports = [
             '**/dist/**',
             '**/playwright-report/**',
             '**/test-results/**',
-            'themes/LoveIt/assets/**',
-            'themes/LoveIt/exampleSite/**',
+            'themes/hextra/**',
         ],
     },
 ];

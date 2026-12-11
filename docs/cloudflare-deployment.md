@@ -16,10 +16,10 @@
 | Build command | `hugo --gc --minify` |
 | Build output directory | `public` |
 | Root directory | 仓库根目录 |
-| `HUGO_VERSION` | 可选；不设置时使用 Pages 默认 `0.147.7`。模板兼容 0.140+，如需与 CI 对齐可设为 `0.169.0` |
+| `HUGO_VERSION` | 可选；不设置时使用 Pages 默认 `0.147.7`。模板兼容 0.140+，如需与 CI 对齐可设为 `0.172.0` |
 | `NODE_VERSION` | 无需设置；Pages 读取 `.node-version`（`24`）并自动执行 `pnpm install` |
 
-主题 JS 已编译并提交在 `themes/LoveIt/assets/js/theme.js`，构建命令本身只需要 Hugo，不需要手动执行 `pnpm install`；但 Pages 构建环境仍会自动安装 Node 依赖。
+站点构建与部署已完全迁移至 GitHub Actions（`.github/workflows/deploy-pages.yml`），Hugo 版本由仓内 `.hugo-version` 单一事实来源控制，Cloudflare Pages 后台不再运行构建命令。
 
 ---
 
@@ -58,7 +58,6 @@
 
 ```bash
 pnpm install
-pnpm run build:theme
 hugo --gc --minify
 ```
 
@@ -70,14 +69,12 @@ hugo --gc --minify
 
 ### 构建失败
 
-- 若设置了 `HUGO_VERSION`，确认其未被改回旧版本（模板兼容 0.140+，但 CI 使用 0.169.0 验证）；
+- 若设置了 `HUGO_VERSION`，确认其未被改回旧版本（模板兼容 0.140+，但 CI 使用 0.172.0 验证）；
 - 在本地执行 `hugo --gc --minify` 复现错误；
 - 检查 `hugo.toml` 的 `baseURL` 是否为 `https://blog.sumingkai.de5.net/`。
 
 ### 页面样式或交互异常
 
-- 确认 `themes/LoveIt/assets/js/theme.js` 已提交；
-- 本地执行 `pnpm run build:theme` 后重新构建。
 
 ### 自定义域名无法访问
 

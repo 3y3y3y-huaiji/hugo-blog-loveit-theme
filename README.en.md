@@ -7,7 +7,7 @@
 [![Code License](https://badgen.net/badge/Code/Apache--2.0%20%7C%20MulanPSL--2.0/green)](LICENSE)
 [![Content License](https://badgen.net/badge/Content/CC%20BY%204.0/blue)](LICENSE-CONTENT)
 
-A personal tech blog and weekly journal built with **Hugo + LoveIt**, hosted on **Cloudflare Pages**, with comments powered by **GitHub Discussions (Giscus)** and routine checks/ops automated via GitHub Actions.
+A personal tech blog and weekly journal built with **Hugo + Hextra**, hosted on **Cloudflare Pages**, with comments powered by **GitHub Discussions (Giscus)** and routine checks/ops automated via GitHub Actions.
 
 - **Live Site**: <https://blog.sumingkai.de5.net/>
 - **Comments**: [GitHub Discussions](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/discussions)

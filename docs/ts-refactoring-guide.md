@@ -1,5 +1,5 @@
 **何时读我**：调整 ESLint、TypeScript 编译上下文或主题 Babel 构建方式时读。
-**单一事实来源**：命令只认 `package.json`；编译配置以 `tsconfig.scripts.json`、`tsconfig.e2e.json` 与 `themes/LoveIt/tsconfig.json` 为准。
+**单一事实来源**：命令只认 `package.json`；编译配置以 `tsconfig.scripts.json`、`tsconfig.e2e.json` 为准。
 **维护边界**：本页记录 TypeScript 与静态分析体系；完整开发流程见 [开发与运维手册](development-guide.md)，CI job 见 [CI 地图](CI.md)。
 
 # TypeScript 重构与静态分析指南
@@ -20,7 +20,6 @@ pnpm run lint
 
 目前有两个 TS 编译上下文：
 
-- **主题脚本（浏览器 DOM）**：`themes/LoveIt/tsconfig.json`，`strict: false`（避免第三方库缺类型导致编译阻断）
 - **自动化脚本（Node）**：`tsconfig.scripts.json`，`strict: true`，源码 `scripts/*.ts`，编译输出 `dist/*.js`
 
 周报与校验脚本不再直接运行 `.ts`，而是由 `pnpm run build:scripts` 编译后执行 `dist/` 下的 JS；ESLint、`tsc --noEmit` 与 `node:test` 共同覆盖。
@@ -36,12 +35,9 @@ pnpm run build:scripts
 
 主题核心交互文件已重构为 TypeScript：
 
-* 源文件：`themes/LoveIt/src/js/theme.ts`
-* 编译输出：`themes/LoveIt/assets/js/theme.js`
 * 编译工具：Babel + `@babel/preset-typescript`
 
 ```bash
-pnpm run build:theme
 ```
 
 ---

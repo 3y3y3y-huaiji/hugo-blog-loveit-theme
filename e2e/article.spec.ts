@@ -7,13 +7,13 @@ test('文章详情页渲染、SEO 元数据与图片资源正常', async ({ page
 
     await page.goto('/posts/');
     await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveCount(1);
-    const firstPostLink = page.locator('.archive-item-link').first();
+    const firstPostLink = page.locator('main#content h3 a').first();
     await expect(firstPostLink).toBeVisible();
     await firstPostLink.click();
 
     await expect(page).toHaveURL(/\/\d{4}\/\d{2}\/\d{2}\/.+\/$/);
-    await expect(page.locator('article.page.single h1.single-title')).toBeVisible();
-    await expect(page.locator('article.page.single .content')).toBeVisible();
+    await expect(page.locator('main#content h1').first()).toBeVisible();
+    await expect(page.locator('main#content .content').first()).toBeVisible();
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical).toBeTruthy();

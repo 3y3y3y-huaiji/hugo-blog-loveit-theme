@@ -11,9 +11,10 @@ test('移动端菜单可以展开并导航且无横向溢出', async ({ page }) 
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(hasOverflow).toBe(false);
 
-    await page.locator('#menu-toggle-mobile').click();
-    await expect(page.locator('#menu-mobile')).toHaveClass(/active/);
-    await page.locator('#menu-mobile a[href="/posts/"]').click();
+    const menuBtn = page.locator('button.hextra-hamburger-menu');
+    await menuBtn.click();
+    await expect(menuBtn).toHaveAttribute('aria-expanded', 'true');
+    await page.locator('.hextra-sidebar-container a[href="/posts/"]').first().click();
     await expect(page).toHaveURL(/\/posts\/$/);
 
     assertNoErrors();

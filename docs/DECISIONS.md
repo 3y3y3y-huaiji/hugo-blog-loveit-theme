@@ -10,11 +10,11 @@
 - **原因**：零 Token 降低泄漏面，PR 自动获得 Preview URL，部署与代码评审天然绑定；博客是纯静态站点，不需要 Workers 或 Functions。
 - **禁止回退的方案**：禁止在 GitHub Actions 中重新引入 `wrangler deploy`、`CLOUDFLARE_API_TOKEN` 或第二套部署目标；否则会出现双写与缓存不一致。
 
-## ADR-02：LoveIt 主题源码内置并提交编译产物 {#adr-02}
+## ADR-02：主题源码内置（已从 LoveIt 迁移至 Hextra） {#adr-02}
 
-- **决定**：主题以 vendored 方式放在 `themes/LoveIt/`，交互逻辑的 TypeScript 源码在 `themes/LoveIt/src/js/`，编译产物 `themes/LoveIt/assets/js/theme.js` 一并提交。
+- **决定**：主题以 vendored 方式放在 `themes/hextra/`，主题直接以 vendored 静态模板/资源形式提交在 `themes/hextra/`，不再维护额外的 Babel 主题编译链路。
 - **原因**：Pages 构建只需要 Hugo，不依赖 Node 依赖安装完成；同时保留本地改造主题的能力，避免依赖上游主题模块的版本漂移。
-- **禁止回退的方案**：禁止删除已提交的 `theme.js` 或改成构建时临时编译；改主题源码后必须重新执行 `pnpm run build:theme` 并提交产物。
+- **禁止回退的方案**：禁止在构建期联网拉取未锁版本的主题模块；更新 Hextra 需通过 PR 审校并验证构建与 E2E。
 
 ## ADR-03：采集与写作分离，模型只负责写 {#adr-03}
 

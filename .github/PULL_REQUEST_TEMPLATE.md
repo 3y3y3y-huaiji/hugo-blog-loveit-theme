@@ -39,7 +39,6 @@
 - [ ] 未改周报输出标记 `TITLE/DESCRIPTION/BODY/END_OF_REPORT`
 - [ ] 未批量改写 `content/archive/` 归档文章
 - [ ] 未提交任何真实密钥
-- [ ] 改了主题源码时已重新执行 `pnpm run build:theme` 并提交 `theme.js`
 - [ ] 新增或修正了对应文档，`pnpm run verify:docs` 通过
 
 ## 截图 / 录屏（可选）
