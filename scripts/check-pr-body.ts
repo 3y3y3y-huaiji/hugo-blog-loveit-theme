@@ -19,7 +19,24 @@ const TEMPLATE_PLACEHOLDERS: readonly RegExp[] = [
 
 const SUMMARY_HEADING_RE = /^##\s+(?:变更摘要|Summary)\s*$/im;
 
-export const stripHtmlComments = (text: string): string => text.replace(/<!--[\s\S]*?-->/g, '');
+export const stripHtmlComments = (text: string): string => {
+    const parts: string[] = [];
+    let cursor = 0;
+    while (cursor < text.length) {
+        const start = text.indexOf('<!--', cursor);
+        if (start === -1) {
+            parts.push(text.slice(cursor));
+            break;
+        }
+        parts.push(text.slice(cursor, start));
+        const end = text.indexOf('-->', start + 4);
+        if (end === -1) {
+            break;
+        }
+        cursor = end + 3;
+    }
+    return parts.join('');
+};
 
 export const extractSummarySection = (bodyWithoutComments: string): string | null => {
     const match = SUMMARY_HEADING_RE.exec(bodyWithoutComments);
