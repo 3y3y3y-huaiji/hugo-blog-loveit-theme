@@ -4,7 +4,7 @@
 
 # CI / CD 工作流地图
 
-Actions 按职责拆成五条工作流。PR 门禁、定时周报、线上巡检与两条安全扫描互不耦合；部署完全交给 Cloudflare Pages Git 集成，CI 不调用 `wrangler deploy`。
+Actions 按职责拆成六条工作流。PR 门禁、定时周报、线上巡检、Cloudflare 间接管控与两条安全扫描互不耦合；站点构建部署仍由 Cloudflare Pages Git 集成负责，运维与统计报表通过受控的 `cloudflare-ops.yml` 间接调用 Cloudflare API。
 
 ## 工作流一览
 
@@ -15,6 +15,7 @@ Actions 按职责拆成五条工作流。PR 门禁、定时周报、线上巡检
 | [smoke.yml](../.github/workflows/smoke.yml) | 每天 01:00 UTC、手动 | 对线上站点做冒烟巡检，捕捉证书、路由与静态资源回归 | 只读 |
 | [codeql.yml](../.github/workflows/codeql.yml) | PR、push `main`、每周一 03:17 UTC、手动 | `javascript-typescript` SAST 静态安全分析并上传 SARIF | GitHub Security 告警 |
 | [scorecard.yml](../.github/workflows/scorecard.yml) | 分支保护变更、push `main`、每周一 04:23 UTC、手动 | OpenSSF Scorecard 供应链安全评分并上传 SARIF | OpenSSF Scorecard / SARIF |
+| [cloudflare-ops.yml](../.github/workflows/cloudflare-ops.yml) | 每周一 01:30 UTC、手动（`inspect`/`analytics`/`rollback`/`retry`） | 间接巡检 Cloudflare Pages 配置与部署、拉取 Web Analytics 统计报表或执行回滚/重试 | 脱敏报表 Artifact（`cloudflare-ops-report`，保留 14 天） |
 
 ## ci.yml 的六个 job
 
@@ -55,9 +56,9 @@ Cloudflare Pages 未设置 `HUGO_VERSION` 时使用平台默认版本（当前 0
 | `NVIDIA_API_KEY_2` / `NVIDIA_API_KEY_3` | 可选备用 key，按顺序探测 |
 | `GH_PAT` | 公开仓库只读 PAT，用于跨仓库采集活动 |
 | `WEEKLY_PR_TOKEN` | 仅本仓库 `Pull requests: Read and write` + `Contents: Read`，用于创建周报 PR |
-| `SITE_ORIGIN`（变量，可选） | 部署后冒烟目标，默认 `https://hugo-blog-loveit-theme.pages.dev` |
-
-Cloudflare Pages 使用 Git 集成，仓库不需要 `CLOUDFLARE_API_TOKEN` 或 `CLOUDFLARE_ACCOUNT_ID`。
+| `CLOUDFLARE_API_TOKEN` | 受限自定义 Cloudflare API Token（Pages Edit + Account Analytics Read），仅用于 `cloudflare-ops.yml` |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID，仅用于 `cloudflare-ops.yml` |
+| `SITE_ORIGIN`（变量，可选） | 部署后冒烟目标，默认 `https://blog.sumingkai.de5.net` |
 
 ## 常见操作
 
@@ -66,7 +67,11 @@ Cloudflare Pages 使用 Git 集成，仓库不需要 `CLOUDFLARE_API_TOKEN` 或 
 gh workflow run weekly-report.yml
 
 # 手动巡检线上站点
-gh workflow run smoke.yml -f origin=https://hugo-blog-loveit-theme.pages.dev
+gh workflow run smoke.yml -f origin=https://blog.sumingkai.de5.net
+
+# 手动巡检 Cloudflare Pages 或拉取近 7 天统计报表
+gh workflow run cloudflare-ops.yml -f action=inspect
+gh workflow run cloudflare-ops.yml -f action=analytics -f days=7
 
 # 本地先过文档门禁
 pnpm run verify:docs

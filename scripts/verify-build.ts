@@ -7,7 +7,7 @@ import path from 'node:path';
 
 import { ROOT } from './root.js';
 
-const DEFAULT_ORIGIN = 'https://hugo-blog-loveit-theme.pages.dev';
+const DEFAULT_ORIGIN = 'https://blog.sumingkai.de5.net';
 
 function readText(filePath: string): string {
     return fs.readFileSync(filePath, 'utf8');

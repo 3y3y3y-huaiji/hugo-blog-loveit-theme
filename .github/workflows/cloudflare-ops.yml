@@ -1,0 +1,85 @@
+name: Cloudflare Ops
+
+on:
+    workflow_dispatch:
+        inputs:
+            action:
+                description: 操作类型（inspect 巡检 / analytics 统计报表 / rollback 回滚 / retry 重试）
+                required: true
+                type: choice
+                default: inspect
+                options:
+                    - inspect
+                    - analytics
+                    - rollback
+                    - retry
+            project:
+                description: Cloudflare Pages 项目名（留空自动匹配 hugo-blog-loveit-theme）
+                required: false
+                type: string
+                default: ''
+            days:
+                description: analytics 统计回溯天数（1-30）
+                required: false
+                type: string
+                default: '7'
+            deployment_id:
+                description: rollback 或 retry 所需的 Deployment ID
+                required: false
+                type: string
+                default: ''
+    schedule:
+        # 每周一 01:30 UTC（北京时间 09:30）生成过去 7 天的只读统计报表 Artifact。
+        - cron: '30 1 * * 1'
+
+permissions:
+    contents: read
+
+concurrency:
+    group: cloudflare-ops-${{ github.event.inputs.action || 'analytics' }}
+    cancel-in-progress: false
+
+jobs:
+    cf-ops:
+        name: Cloudflare 间接管控与报表
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
+              with:
+                  version: 11.22.0
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .ci-node-version
+                  cache: 'pnpm'
+
+            - name: Install Dependencies
+              run: pnpm install --frozen-lockfile --ignore-scripts
+
+            - name: Run Cloudflare Ops
+              run: pnpm run cf:ops
+              env:
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+                  CF_OPS_ACTION: ${{ github.event_name == 'schedule' && 'analytics' || inputs.action }}
+                  CF_PAGES_PROJECT: ${{ inputs.project }}
+                  CF_ANALYTICS_DAYS: ${{ inputs.days || '7' }}
+                  CF_DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+                  CF_OPS_OUT_DIR: .cf-ops-output
+
+            - name: Upload Cloudflare Report Artifact
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: cloudflare-ops-report
+                  path: .cf-ops-output/
+                  if-no-files-found: warn
+                  retention-days: 14

@@ -4,7 +4,7 @@
 
 # ☁️ Cloudflare Pages 部署指南
 
-本站通过 Cloudflare Pages 的 GitHub 集成部署，仓库无需保存 Cloudflare API Token。
+本站通过 Cloudflare Pages 的 GitHub 集成自动部署；同时支持通过受控工作流 `.github/workflows/cloudflare-ops.yml`（依赖仓库 Secrets 中的受限 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`）执行只读巡检、Web Analytics 统计报表导出（输出为 Artifact）及部署回滚/重试。
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## 2. 域名与规范链接
 
-- 生产域名：https://hugo-blog-loveit-theme.pages.dev/
+- 生产域名：https://blog.sumingkai.de5.net/
 - 页面通过 `<link rel="canonical">` 统一指向该域名。
 - Pull Request 会自动生成独立的 Preview URL，用于合并前验证。
 
@@ -72,7 +72,7 @@ hugo --gc --minify
 
 - 若设置了 `HUGO_VERSION`，确认其未被改回旧版本（模板兼容 0.140+，但 CI 使用 0.169.0 验证）；
 - 在本地执行 `hugo --gc --minify` 复现错误；
-- 检查 `hugo.toml` 的 `baseURL` 是否为 `https://hugo-blog-loveit-theme.pages.dev/`。
+- 检查 `hugo.toml` 的 `baseURL` 是否为 `https://blog.sumingkai.de5.net/`。
 
 ### 页面样式或交互异常
 
@@ -81,5 +81,5 @@ hugo --gc --minify
 
 ### 自定义域名无法访问
 
-- 在 Pages 项目的 Custom domains 中确认 `hugo-blog-loveit-theme.pages.dev` 状态为 Active；
+- 在 Pages 项目的 Custom domains 中确认 `blog.sumingkai.de5.net` 状态为 Active；
 - 检查 DNS 记录与 Cloudflare 证书状态。
