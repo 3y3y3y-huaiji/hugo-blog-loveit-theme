@@ -16,6 +16,7 @@
 | [CI / CD 工作流地图](CI.md) | 每个 GitHub Actions 工作流的触发、权限、Secrets 与 required checks |
 | [架构决策记录（ADR）](DECISIONS.md) | 为什么这样设计，以及哪些方案禁止回退 |
 | [Cloudflare Pages 部署](cloudflare-deployment.md) | 构建配置、域名、响应头、自动部署与排障 |
+| [多平台图文联动](multi-platform-publish.md) | 个人博客一键编译与分发至微信公众号、知乎专栏 |
 | [周报自动生成配置](weekly-report-setup.md) | 写作模型、采集范围、Secrets、定时与本地测试 |
 | [TypeScript 重构与静态分析](ts-refactoring-guide.md) | ESLint / tsc 的脚本与 E2E 编译及静态分析方式 |
 
