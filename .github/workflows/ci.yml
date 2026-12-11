@@ -173,9 +173,6 @@ jobs:
             - name: Build Scripts
               run: pnpm run build:scripts
 
-            - name: Build Theme Assets
-              run: pnpm run build:theme
-
             - name: Read Hugo Version
               run: echo "HUGO_VERSION=$(cat .hugo-version)" >> "$GITHUB_ENV"
 
