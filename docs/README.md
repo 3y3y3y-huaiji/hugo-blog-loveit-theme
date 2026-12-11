@@ -38,6 +38,6 @@
 
 ## 当前基线
 
-- 站点：<https://hugo-blog-loveit-theme.pages.dev/>，Cloudflare Pages Git 集成，构建命令 `hugo --gc --minify`。
+- 站点：<https://blog.sumingkai.de5.net/>，Cloudflare Pages Git 集成，构建命令 `hugo --gc --minify`。
 - 版本：CI Node 26.13.1、Pages Node 24、Hugo Extended 0.169.0；分别以 `.ci-node-version`、`.node-version`、`.hugo-version` 为准。
 - 周报：每周一 08:00（北京时间）采集公开 GitHub 活动，OpenCode + Step 5 Preview 写作，校验后创建 PR，人工合并后部署。

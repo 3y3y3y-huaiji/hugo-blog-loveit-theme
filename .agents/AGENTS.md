@@ -7,7 +7,7 @@
 - **站长**：安卓人
 - **定位**：个人技术周记。每周记录我在 GitHub 上的公开活动、代码决策、踩坑和下周打算。
 - **技术栈**：Hugo Extended 0.169.0 + LoveIt 主题（TypeScript 构建）+ OpenCode CLI + Step 5 Preview
-- **站点地址**：https://hugo-blog-loveit-theme.pages.dev/
+- **站点地址**：https://blog.sumingkai.de5.net/
 - **部署方式**：Cloudflare Pages Git 集成（push `main` 触发构建，零 API Token）
 - **CI 质量体系**：`.github/workflows/ci.yml`（Prettier、ESLint、TypeScript 类型检查、内容契约、文档不变量、单测、Hugo 构建、产物契约、生产依赖审计、Lychee 死链检查、Playwright E2E）；安全扫描见 `codeql.yml` 与 `scorecard.yml`
 - **历史内容**：`content/archive/ai-generated-*` 是早期 RSS 自动发文，保留归档，不再新增
@@ -67,7 +67,7 @@
 
 | 文件 | 为什么危险 |
 | --- | --- |
-| `hugo.toml` | `baseURL` 锁定为 `https://hugo-blog-loveit-theme.pages.dev/`；站点标题、作者、搜索与语言配置直接影响线上 |
+| `hugo.toml` | `baseURL` 锁定为 `https://blog.sumingkai.de5.net/`；站点标题、作者、搜索与语言配置直接影响线上 |
 | `config/weekly-report.json` | `githubUser`、`model`、`maxEvents`、`excludeRepos` 决定采集范围与写作模型 |
 | `prompts/weekly-report.md` | 周报语气、结构、输出标记；改标记会直接让解析器失败 |
 | `scripts/collect-github-activity.ts` | 只采公开活动、时间窗、commit 补拉与 search 查询 |

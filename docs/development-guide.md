@@ -16,7 +16,7 @@
 * **写作 agent：** OpenCode CLI 2.2.7 + Step 5 Preview（`nvidia/stepfun-ai/step-5-preview`）
 * **CI：** GitHub Actions（Node.js 26.13.1、pnpm 11.22.0）
 * **托管部署：** Cloudflare Pages Git 集成（不需要 API Token）
-* **站点域名：** https://hugo-blog-loveit-theme.pages.dev/
+* **站点域名：** https://blog.sumingkai.de5.net/
 
 ---
 
