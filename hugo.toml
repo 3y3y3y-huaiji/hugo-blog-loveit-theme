@@ -1,4 +1,4 @@
-baseURL = 'https://hugo-blog-loveit-theme.pages.dev/'
+baseURL = 'https://blog.sumingkai.de5.net/'
 locale = 'zh-CN'
 defaultContentLanguage = 'zh-CN'
 title = '安卓人的技术周记'
@@ -64,7 +64,7 @@ hasCJKLanguage = true
     author = true
     since = 2025
     icp = ""
-    license = '<a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>'
+    license = '<a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>'
   
   [params.section]
     paginate = 20
@@ -102,10 +102,10 @@ hasCJKLanguage = true
   enable = true
   [params.page.comment.giscus]
     enable = true
-    repo = "3y3y3y-huaiji/Giscus-Comment-Repository"
-    repoId = "R_kgDOQXU1Sg"
+    repo = "3y3y3y-huaiji/hugo-blog-loveit-theme"
+    repoId = "R_kgDOQVvNeg"
     category = "Announcements"
-    categoryId = "DIC_kwDOQXU1Ss4Cx4Z7"
+    categoryId = "DIC_kwDOQVvNes4DNE5R"
     lang = "zh-CN"
     mapping = "title"
     reactionsEnabled = "1"

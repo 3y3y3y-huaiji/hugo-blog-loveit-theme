@@ -2,7 +2,7 @@
 // 线上冒烟：部署后与每日巡检共用。只依赖 Node 内置 fetch，不读 node_modules。
 // 目标可用 SITE_ORIGIN 覆盖，默认打自定义域；被 Cloudflare 机器人规则拦截时可改用 workers.dev 地址。
 
-const DEFAULT_ORIGIN = 'https://hugo-blog-loveit-theme.pages.dev';
+const DEFAULT_ORIGIN = 'https://blog.sumingkai.de5.net';
 const TIMEOUT_MS = 15000;
 
 interface SmokeResponse {

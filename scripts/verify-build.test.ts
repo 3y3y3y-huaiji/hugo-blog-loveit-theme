@@ -14,14 +14,11 @@ function createValidPublicDir(): string {
         fs.writeFileSync(fullPath, content, 'utf8');
     };
 
-    write(
-        'index.html',
-        '<html><head><link rel="canonical" href="https://hugo-blog-loveit-theme.pages.dev/"></head></html>',
-    );
+    write('index.html', '<html><head><link rel="canonical" href="https://blog.sumingkai.de5.net/"></head></html>');
     write('index.json', JSON.stringify([{ objectID: '/2026/11/14/post/', uri: '/2026/11/14/post/' }]));
     write('sitemap.xml', '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
     write('index.xml', '<?xml version="1.0"?><rss version="2.0"></rss>');
-    write('robots.txt', 'User-agent: *\nSitemap: https://hugo-blog-loveit-theme.pages.dev/sitemap.xml\n');
+    write('robots.txt', 'User-agent: *\nSitemap: https://blog.sumingkai.de5.net/sitemap.xml\n');
     write('404.html', '<html><body>404</body></html>');
     write(path.join('2026', '11', '14', 'sample-post', 'index.html'), '<html><body>post</body></html>');
     write(path.join('archive', 'index.html'), '<html><body>archive</body></html>');

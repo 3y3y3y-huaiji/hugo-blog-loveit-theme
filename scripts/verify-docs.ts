@@ -24,7 +24,7 @@ const DOC_HEADER_MARKERS = ['**何时读我**', '**单一事实来源**', '**维
 const HISTORICAL_DOCS = new Set(['docs/项目状态.md', 'docs/待办清单.md', 'docs/需求文档.md']);
 
 // 构建产物、临时目录与依赖目录不在仓库里，跳过路径存在性校验。
-const GENERATED_PREFIXES = ['dist/', 'public/', '.weekly-report/', 'node_modules/'];
+const GENERATED_PREFIXES = ['dist/', 'public/', '.weekly-report/', '.cf-ops-output/', 'node_modules/'];
 
 const REPO_PATH_PREFIX =
     /^(?:\.github|\.agents|assets|archetypes|config|content|docs|e2e|layouts|prompts|scripts|static|themes)\//;

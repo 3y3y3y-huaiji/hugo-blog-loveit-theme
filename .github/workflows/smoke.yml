@@ -7,7 +7,7 @@ on:
                 description: 目标站点
                 required: false
                 # 默认打自定义域；被 Cloudflare 机器人规则拦截时改填 workers.dev 地址。
-                default: https://hugo-blog-loveit-theme.pages.dev
+                default: https://blog.sumingkai.de5.net
     schedule:
         # 每天 01:00 UTC 巡检一次，捕捉证书、路由、静态资源的静默回归。
         - cron: '0 1 * * *'
@@ -22,6 +22,8 @@ jobs:
         timeout-minutes: 10
         steps:
             - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
             # scripts 现在是 TypeScript，需要安装依赖并编译到 dist/ 后再冒烟。
             - name: Setup pnpm
               uses: pnpm/action-setup@v6
@@ -39,4 +41,4 @@ jobs:
             - name: 探测主站
               run: pnpm run smoke
               env:
-                  SITE_ORIGIN: ${{ inputs.origin || 'https://hugo-blog-loveit-theme.pages.dev' }}
+                  SITE_ORIGIN: ${{ inputs.origin || 'https://blog.sumingkai.de5.net' }}
