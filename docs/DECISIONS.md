@@ -1,5 +1,5 @@
-**何时读我**：准备替换部署方式、主题来源、周报链路、版本策略或文档门禁前，先确认哪些决定不可回退。
-**单一事实来源**：架构约束总览见 [AGENTS.md](../AGENTS.md)；具体配置以 `hugo.toml`、`config/`、`.github/workflows/` 与 `package.json` 为准。
+**何时读我**：准备替换部署方式、主题来源、写作链路、版本策略或文档门禁前，先确认哪些决定不可回退。
+**单一事实来源**：架构约束总览见 [AGENTS.md](../AGENTS.md)；具体配置以 `hugo.toml`、`.github/workflows/` 与 `package.json` 为准。
 **维护边界**：每条 ADR 只用三句话写清「决定 / 原因 / 禁止回退的方案」；新增重大决策追加编号，不删除旧 ADR。
 
 # 架构决策记录（ADR）
@@ -16,13 +16,13 @@
 - **原因**：构建只需要 Hugo，不依赖 Node 依赖安装完成；同时保留本地改造主题的能力，避免依赖上游主题模块的版本漂移。
 - **禁止回退的方案**：禁止在构建期联网拉取未锁版本的主题模块；更新 Hextra 需通过 PR 审校并验证构建与 E2E。
 
-## ADR-03：采集与写作分离，模型只负责写 {#adr-03}
+## ADR-03：采集与写作分离，模型只负责写（已由 ADR-10 下线替代） {#adr-03}
 
 - **决定**：`collect-github-activity.ts` 用确定性逻辑采集公开活动并生成 `activity.json`；OpenCode + Step 5 Preview 只读取临时目录中的素材写作，输出经解析、重建 front matter、内容契约校验后才落盘。
 - **原因**：把事实来源与生成过程分离，模型即使输出异常也不会污染采集结果或直接发布；失败语义明确，宁可本周跳过也不编造活动。
 - **禁止回退的方案**：禁止让模型自行调用网络采集、写文件或改 `TITLE/DESCRIPTION/BODY/END_OF_REPORT` 标记；禁止绕过 `verify-content.ts` 直接写 `content/posts/`。
 
-## ADR-04：周报用独立 PAT 创建 PR，不直推 main {#adr-04}
+## ADR-04：周报用独立 PAT 创建 PR，不直推 main（已由 ADR-10 下线替代） {#adr-04}
 
 - **决定**：`weekly-report.yml` 用 `WEEKLY_PR_TOKEN` 推送 `weekly-report/YYYY-Www` 分支并创建 PR，仍需人工合并；仓库不打开「Allow GitHub Actions to create and approve pull requests」。
 - **原因**：保留人工把关，同时避免为一条自动化链路开放全局 Actions 建 PR 权限；PR 还能触发完整 CI。
@@ -36,7 +36,7 @@
 
 ## ADR-06：历史归档清理与严格内容契约 {#adr-06}
 
-- **决定**：早期历史归档已在 PR #53 中整体清理；`verify-content.ts` 对新增文章与周报维持严格 Front Matter 与正文长度契约。
+- **决定**：早期历史归档已在 PR #53 中整体清理；`verify-content.ts` 对新增文章维持严格 Front Matter 与正文长度契约。
 - **原因**：博客重建阶段聚焦高质量原创与数学/工程文章，保留严格校验可避免低质水文进入 `content/posts/`。
 - **禁止回退的方案**：禁止为了“全绿”放宽 `REQUIRED_KEYS` / `MIN_BODY_LENGTH` 或绕过内容契约。
 
@@ -57,3 +57,9 @@
 - **决定**：在 `ci.yml` 中启用 `governance` 门禁（`check-anti-tamper.ts`、`check-pr-body.ts`、`check-agent-guard.ts`），并配套 `agent-mention-guard.yml`、`sync-issue-checklist.yml` 与 `pr-cleanup.yml`，以根目录 `AGENTS.md` 作为统一宪章。
 - **原因**：将防篡改、凭证防泄漏、外部提及分级、Commit→Issue 待办自动勾选与分支清理固化为确定性 CI 机制，降低 AI 协作与批量内容生产时的漂移与安全风险。
 - **禁止回退的方案**：禁止对 `external-request` 放开受保护门禁路径，禁止移除 `allow-gate-edit` 防篡改审核机制或把治理脚本替换为依赖外部服务的脆弱实现。
+
+## ADR-10：下线 NVIDIA NIM / OpenCode 自动周报流水线，回归直接对话协同写作 {#adr-10}
+
+- **决定**：移除 `weekly-report.yml`、NVIDIA Key 轮换脚本、GitHub 活动采集器与 OpenCode 周报生成链路，改为直接对话协同写作或手工撰写（参考 `prompts/blog-voice.md`）后经 PR 发布。
+- **原因**：定时自动周报依赖外部免费 Key 池与 OpenCode CLI，维护噪音大且产出容易带有模板化人机味；直接对话写作配合 PR 门禁更贴合站长真实表达与不限主题的更新节奏。
+- **禁止回退的方案**：禁止重新引入定时无人值守的外部 LLM 批量自动发文工作流，或绕过 `verify:content` 与 PR 审校直接向 `main` 写入文章。

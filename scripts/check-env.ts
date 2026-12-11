@@ -44,7 +44,6 @@ const rows: Array<[string, string]> = [
     ['Git', commandVersion('git --version')],
     ['GitHub CLI', commandVersion('gh --version')],
     ['Hugo', commandVersion('hugo version')],
-    ['OpenCode', commandVersion('opencode --version')],
     ['npm registry', commandVersion('npm config get registry')],
     ['Babel', packageVersion('@babel/core')],
     ['TypeScript', packageVersion('typescript')],

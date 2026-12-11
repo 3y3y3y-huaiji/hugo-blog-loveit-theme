@@ -1,7 +1,7 @@
 {
     "name": "hugo-blog-loveit-theme",
     "version": "1.0.0",
-    "description": "安卓人的个人技术周记，基于 Hugo 与 Hextra 构建，由 OpenCode + Step 5 Preview 生成周报，通过 GitHub Actions 部署至 Cloudflare Pages。",
+    "description": "安卓人的个人博客，基于 Hugo 与 Hextra 构建，通过 GitHub Actions 部署至 Cloudflare Pages。",
     "packageManager": "pnpm@11.22.0",
     "engines": {
         "node": ">=24"
@@ -13,9 +13,9 @@
         "typecheck:scripts": "tsc -p tsconfig.scripts.json --noEmit",
         "typecheck:e2e": "tsc -p tsconfig.e2e.json --noEmit",
         "typecheck": "pnpm run typecheck:scripts && pnpm run typecheck:e2e",
-        "format": "prettier --write \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"config/**/*.json\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
-        "format:check": "prettier --check \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"config/**/*.json\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
-        "test": "pnpm run build:scripts && node --test dist/verify-content.test.js dist/verify-build.test.js dist/verify-docs.test.js dist/check-anti-tamper.test.js dist/check-pr-body.test.js dist/check-agent-guard.test.js dist/sync-issue-checklist.test.js dist/publish/publish.test.js dist/smoke.test.js dist/serve-public.test.js dist/collect-github-activity.test.js dist/generate-weekly-report.test.js dist/nvidia-key-pool.test.js dist/cf-ops.test.js",
+        "format": "prettier --write \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
+        "format:check": "prettier --check \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
+        "test": "pnpm run build:scripts && node --test dist/verify-content.test.js dist/verify-build.test.js dist/verify-docs.test.js dist/check-anti-tamper.test.js dist/check-pr-body.test.js dist/check-agent-guard.test.js dist/sync-issue-checklist.test.js dist/publish/publish.test.js dist/smoke.test.js dist/serve-public.test.js dist/cf-ops.test.js",
         "verify:content": "pnpm run build:scripts && node dist/verify-content.js",
         "verify:build": "pnpm run build:scripts && node dist/verify-build.js",
         "verify:docs": "pnpm run build:scripts && node dist/verify-docs.js",
@@ -28,8 +28,6 @@
         "audit": "pnpm audit --prod --audit-level high --registry=https://registry.npmjs.org",
         "smoke": "pnpm run build:scripts && node dist/smoke.js",
         "env:check": "pnpm run build:scripts && node dist/check-env.js",
-        "collect:activity": "pnpm run build:scripts && node dist/collect-github-activity.js",
-        "report:weekly": "pnpm run build:scripts && node dist/generate-weekly-report.js",
         "serve:public": "pnpm run build:scripts && node dist/serve-public.js",
         "e2e": "playwright test",
         "e2e:install": "playwright install chromium",
@@ -46,9 +44,7 @@
         "hugo",
         "blog",
         "hextra",
-        "weekly-report",
         "github-actions",
-        "opencode",
         "cloudflare-pages"
     ],
     "author": "安卓人",

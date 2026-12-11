@@ -4,7 +4,7 @@
 
 ## 1. 项目基线
 
-- **站长与定位**：安卓人（`3y3y3y-huaiji`）的个人技术博客，记录形式化验证、数学与 AI 研究、系统工程与日常折腾，并保留周报流水线。
+- **站长与定位**：安卓人（`3y3y3y-huaiji`）的个人博客，内容不限主题（技术随笔、数学与 AI 研究、社评杂谈、日常折腾等），文章通过直接对话协同写作或手工撰写后走 PR 发布。
 - **线上地址**：`https://blog.sumingkai.de5.net/`（SSOT 仅认 `hugo.toml` 的 `baseURL`）。
 - **技术栈**：Hugo Extended `0.172.0`（`.hugo-version`）+ Vendored Hextra `v0.13.0`（构建期 KaTeX）+ Node `26.13.1`（`.ci-node-version`）+ pnpm `11.22.0` + TypeScript `~6.0.3`。
 - **部署链路**：`.github/workflows/deploy-pages.yml` 在 `main` 推送后构建并部署至 Cloudflare Pages。
@@ -24,11 +24,11 @@
 - **外部提及分级（`.github/workflows/agent-mention-guard.yml`）**：提及 `@androidpoeple-agent-bot` 时按 `author_association` 自动加 `agent-queue` + `maintainer-request` / `external-request` 标签。
 - **严禁弱化门禁**：不要为了“跑绿”删除检查、扩大忽略名单、放宽校验阈值或跳过测试。
 
-## 4. 内容与周报契约
+## 4. 内容与写作契约
 
-- **普通文章**：`content/posts/<kebab-case-title>.md`，支持构建期 KaTeX（`$ ... $` 与 `$$ ... $$`），严禁写入 RSS 热点水文。
-- **周报**：`content/posts/weekly-YYYY-Www.md`，TOML front matter（`+++`），必需 `title`、`date`、`draft = false`、`description`、`author = "安卓人"`，标签含 `周报`、`AI Generated`、`Step 5 Preview`（兼容历史 `GLM 5.3 Flash`），分类含 `周报`，正文 ≥ 500 字符且事实仅来自公开 GitHub 活动。
-- **周报提示词红线**：调整风格只改 `prompts/weekly-report.md`，严禁破坏 `TITLE/DESCRIPTION/BODY/END_OF_REPORT` 解析标记；本周无公开活动时直接跳过，严禁编造。
+- **正式文章**：`content/posts/<kebab-case-title>.md`，支持构建期 KaTeX（`$ ... $` 与 `$$ ... $$`），严禁写入 RSS 热点水文；需通过 `pnpm run verify:content` 校验 front matter 与标题唯一性。
+- **风格约束**：协同写稿或润色时统一参考 `prompts/blog-voice.md`，保持站长自然语感与底层视角，严禁端水腔与常见 AI 套话。
+- **多平台分发**：可通过 `pnpm run publish:build` 与 `pnpm run publish:wechat` 将博文编译分发至微信公众号与知乎，详情见 [docs/multi-platform-publish.md](docs/multi-platform-publish.md)。
 
 ## 5. 本地与 CI 质量命令
 
