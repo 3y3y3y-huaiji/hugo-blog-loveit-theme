@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 import { trackPageErrors } from './helpers.js';
 
-test('搜索能返回结果并跳转到文章页', async ({ page }) => {
+test('搜索能返回结果并跳转到目标页', async ({ page }) => {
     const assertNoErrors = trackPageErrors(page);
 
     await page.goto('/');
@@ -10,7 +10,7 @@ test('搜索能返回结果并跳转到文章页', async ({ page }) => {
     await searchTrigger.click();
     const searchInput = page.locator('input.hextra-search-input').first();
     await expect(searchInput).toBeVisible();
-    await searchInput.fill('周记');
+    await searchInput.fill('关于');
     const firstResult = page.locator('#hextra-search-results a').first();
     await expect(firstResult).toBeVisible({ timeout: 10_000 });
     await firstResult.click();

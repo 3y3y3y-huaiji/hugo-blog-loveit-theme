@@ -15,18 +15,13 @@ function createValidPublicDir(): string {
     };
 
     write('index.html', '<html><head><link rel="canonical" href="https://blog.sumingkai.de5.net/"></head></html>');
-    write('index.json', JSON.stringify([{ objectID: '/2026/11/14/post/', uri: '/2026/11/14/post/' }]));
+    write('index.json', JSON.stringify([{ objectID: '/about/', uri: '/about/' }]));
     write('sitemap.xml', '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
     write('index.xml', '<?xml version="1.0"?><rss version="2.0"></rss>');
     write('robots.txt', 'User-agent: *\nSitemap: https://blog.sumingkai.de5.net/sitemap.xml\n');
     write('404.html', '<html><body>404</body></html>');
-    write(path.join('2026', '11', '14', 'sample-post', 'index.html'), '<html><body>post</body></html>');
-    write(path.join('archive', 'index.html'), '<html><body>archive</body></html>');
-    write(path.join('archive', 'first-post', 'index.html'), '<html><body>old post</body></html>');
-    write(
-        path.join('2025', '06', '18', 'first-post', 'index.html'),
-        '<html><head><meta http-equiv="refresh" content="0; url=/archive/first-post/"></head></html>',
-    );
+    write(path.join('posts', 'index.html'), '<html><body>posts</body></html>');
+    write(path.join('about', 'index.html'), '<html><body>about</body></html>');
     return dir;
 }
 
@@ -45,9 +40,11 @@ test('verifyBuild 能检出缺失的关键产物文件', () => {
     try {
         fs.rmSync(path.join(dir, 'index.json'));
         fs.rmSync(path.join(dir, '404.html'));
+        fs.rmSync(path.join(dir, 'about', 'index.html'));
         const { errors } = verifyBuild(dir);
         assert.ok(errors.some((msg) => msg.includes('public/index.json')));
         assert.ok(errors.some((msg) => msg.includes('public/404.html')));
+        assert.ok(errors.some((msg) => msg.includes('public/about/index.html')));
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -79,17 +76,6 @@ test('verifyBuild 能检出非法或空的搜索索引', () => {
         fs.writeFileSync(path.join(dir, 'index.json'), '{bad json', 'utf8');
         const badJsonResult = verifyBuild(dir);
         assert.ok(badJsonResult.errors.some((msg) => msg.includes('不是合法 JSON')));
-    } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-    }
-});
-
-test('verifyBuild 能检出缺失归档与旧链接别名页', () => {
-    const dir = createValidPublicDir();
-    try {
-        fs.rmSync(path.join(dir, '2025', '06', '18', 'first-post', 'index.html'));
-        const { errors } = verifyBuild(dir);
-        assert.ok(errors.some((msg) => msg.includes('/archive/first-post/')));
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }

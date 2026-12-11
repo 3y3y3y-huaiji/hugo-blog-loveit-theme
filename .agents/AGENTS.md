@@ -1,16 +1,15 @@
-# 个人技术周记开发与维护规范
+# 个人博客开发与维护规范
 
 本文件是本项目中所有协作与 AI Agent 的统一工程规范。
 
 ## 1. 项目概述
 
 - **站长**：安卓人
-- **定位**：个人技术周记。每周记录我在 GitHub 上的公开活动、代码决策、踩坑和下周打算。
+- **定位**：安卓人的个人博客，记录形式化验证、数学与 AI 研究、系统工程与日常折腾，同时保留按需/定期周报流水线。
 - **技术栈**：Hugo Extended 0.172.0 + Hextra 主题（构建期 KaTeX）+ OpenCode CLI + Step 5 Preview
 - **站点地址**：https://blog.sumingkai.de5.net/
-- **部署方式**：Cloudflare Pages Git 集成（push `main` 触发构建，零 API Token）
+- **部署方式**：GitHub Actions（`.github/workflows/deploy-pages.yml`）构建并部署至 Cloudflare Pages
 - **CI 质量体系**：`.github/workflows/ci.yml`（Prettier、ESLint、TypeScript 类型检查、内容契约、文档不变量、单测、Hugo 构建、产物契约、生产依赖审计、Lychee 死链检查、Playwright E2E）；安全扫描见 `codeql.yml` 与 `scorecard.yml`
-- **历史内容**：`content/archive/ai-generated-*` 是早期 RSS 自动发文，保留归档，不再新增
 - **文档导航**：[docs/README.md](../docs/README.md)（索引）、[docs/CI.md](../docs/CI.md)（工作流地图）、[docs/DECISIONS.md](../docs/DECISIONS.md)（ADR）、[CONTRIBUTING.md](../CONTRIBUTING.md)、[SECURITY.md](../SECURITY.md)
 
 ## 2. Git 分支与安全策略
@@ -20,7 +19,6 @@
 - **人工/Agent 改动严禁直推 `main`**；所有改动走 Feature 分支 + Pull Request。
 - 必须通过 GitHub Actions CI（跑绿）后才允许合并。
 - **唯一例外**：`.github/workflows/weekly-report.yml` 会在生成周报后创建 `weekly-report/YYYY-Www` 分支和 Pull Request，并触发 CI；仍需人工合并，不直接 push `main`。不要把这个例外扩大到其他 workflow。
-- 利用 Cloudflare Pages 的 Preview Deployments 在合并前验证真实渲染。
 
 ### 提交规范（Conventional Commits）
 
@@ -44,12 +42,8 @@
 ### 普通文章
 
 - 文件：`content/posts/<kebab-case-title>.md`
-- 支持 KaTeX inline `$ ... $` 与 display `$$ ... $$`（如果需要）。
-- 不要在 `content/posts/` 写入 RSS 热点水文；历史自动文章只在 `content/archive/`。
-
-### 归档
-
-- `content/archive/ai-generated-*` 不改名、不改正文、不批量清理历史警告。
+- 支持 KaTeX inline `$ ... $` 与 display `$$ ... $$`（构建期渲染，无需前端运行时）。
+- 不要在 `content/posts/` 写入 RSS 热点水文。
 
 ## 4. 周报生成链路
 
@@ -59,7 +53,7 @@
 4. `generate-weekly-report.ts` 先执行 `buildActivityDigest()` 折叠 rebase 重复提交并按仓库活跃度排序，在 `.weekly-report/` 写入 `prompt.md`、`activity-digest.json`、`activity.json`，并在仓库根目录写临时 `opencode.json`；分两阶段调用 `opencode --standalone run --agent plan -m nvidia/stepfun-ai/step-5-preview`：Stage 1 依据 `prompts/weekly-report.md` 生成初稿，Stage 2 依据 `prompts/weekly-editor.md` 去 AI 腔审校并核对事实（Stage 2 失败时自动回退到通过校验的 Stage 1 初稿）。
 5. OpenCode 只允许读取 `.weekly-report/` 下的临时文件；不允许 bash/edit/webfetch。
 6. 解析 `TITLE/DESCRIPTION/BODY/END_OF_REPORT`，重建 canonical front matter，校验后写入 `content/posts/weekly-YYYY-Www.md`。
-7. `weekly-report.yml` 再跑 `verify:content`，通过后用 `WEEKLY_PR_TOKEN` 创建 `weekly-report/YYYY-Www` 分支和 PR；新 PR 自动触发 CI，人工合并后 Pages Git 集成自动构建。分支已存在时用 `workflow_dispatch` 补跑 CI。
+7. `weekly-report.yml` 再跑 `verify:content`，通过后用 `WEEKLY_PR_TOKEN` 创建 `weekly-report/YYYY-Www` 分支和 PR；新 PR 自动触发 CI，人工合并后由 `deploy-pages.yml` 自动部署。分支已存在时用 `workflow_dispatch` 补跑 CI。
 
 只分析公开仓库；不采集私有仓库、代码 diff、token 或邮箱。
 
@@ -73,7 +67,7 @@
 | `scripts/collect-github-activity.ts` | 只采公开活动、时间窗、commit 补拉与 search 查询 |
 | `scripts/select-nvidia-key.ts` | 多把 NVIDIA key 顺序探测，选出可用 key 写入 `GITHUB_ENV` |
 | `scripts/generate-weekly-report.ts` | OpenCode 权限、`.weekly-report/` 临时文件、模型调用、front matter 与落盘 |
-| `scripts/verify-content.ts` | 周报与归档文章的硬性契约 |
+| `scripts/verify-content.ts` | 文章与周报的硬性契约 |
 | `scripts/verify-docs.ts` | 文档断链、幽灵命令、工作流登记、版本与索引同步；不要为了过门禁删检查或扩大忽略名单 |
 | `docs/CI.md` | 工作流清单必须与 `.github/workflows/` 一一对应 |
 | `docs/DECISIONS.md` | 记录不可回退的架构决定；回退任何一条前先更新 ADR |
@@ -90,9 +84,7 @@
 ## 6. 环境与版本
 
 - **本机**：全局 Node v26.13.1、全局 pnpm 11.22.0（PATH 中优先使用）。
-- **CI**：Node 26.13.1（`.ci-node-version`）、Hugo Extended 0.169.0（`.hugo-version`）、pnpm 11.22.0。
-- **Cloudflare Pages**：构建命令只有 `hugo --gc --minify`；Pages 读取 `.node-version`（`24`）安装 Node 并自动执行 `pnpm install`，无需设置 `NODE_VERSION`；未设置 `HUGO_VERSION` 时使用 Pages 默认 `0.147.7`，模板兼容 0.140+，如需与 CI 对齐可设为 `0.169.0`。
-- **Hugo**：本机未全局安装；本地跑 `check:full` 需要自行安装 0.169.0，或使用临时二进制。
+- **CI / 部署**：Node 26.13.1（`.ci-node-version`）、Hugo Extended 0.172.0（`.hugo-version`）、pnpm 11.22.0。
 - **TypeScript**：固定 6.0.3；TypeScript 7 目前不被 typescript-eslint 支持，不要升级。
 - **OpenCode CLI**：CI 使用 2.2.7；当前 Windows 上 native binary 不兼容，本地生成周报优先用 WSL/CI。
 - **npm registry**：本机为华为云镜像；`pnpm audit` 已内置 `--registry=https://registry.npmjs.org`。
@@ -101,11 +93,11 @@
 
 ```bash
 pnpm run format:check   # Prettier
-pnpm run lint           # ESLint（主题 + scripts）
+pnpm run lint           # ESLint（scripts + e2e）
 pnpm run build:scripts  # tsc 编译 scripts/*.ts 到 dist/
-pnpm run typecheck      # 主题 + scripts TypeScript 类型检查
-pnpm run test           # 25 个 node:test 单测（先编译 scripts）
-pnpm run verify:content # 内容契约（周报 + 归档文章）
+pnpm run typecheck      # scripts + e2e TypeScript 类型检查
+pnpm run test           # node:test 单测（先编译 scripts）
+pnpm run verify:content # 内容契约
 pnpm run verify:docs    # 文档断链、幽灵命令、工作流登记、版本与索引同步
 pnpm run env:check      # 核对本机环境与依赖版本
 pnpm run build          # hugo --gc --minify（Hugo 0.172.0）
@@ -134,10 +126,7 @@ pnpm run e2e            # 浏览器端到端检查（需先 hugo build 生成 pu
 - **OpenCode 的 Windows 原生二进制在当前机器上不兼容。** 本地用 WSL/Docker；CI 用 `ubuntu-latest`。
 - **`weekly-report.yml` 用 `GITHUB_TOKEN` push 不会触发 `push` workflow。** 因此 `ci.yml` 声明了 `workflow_run` 触发；删掉它周报就不会过 CI。
 - **`workflow_run` 的 checkout 必须显式使用 `github.event.workflow_run.head_branch || github.ref`。** 否则可能检出上游触发提交而不是最新 `main`。
-- **Pages 会读取 `.node-version` 安装 Node。** 不要把 Pages 安装器不支持的版本写进 `.node-version`；CI 的 Node 版本放在 `.ci-node-version`，两者分开。
-- **Pages 使用 Hugo 默认 0.147.7（未设 HUGO_VERSION 时）。** 模板同时兼容 0.140+；本地验证建议对齐 `.hugo-version` 的 0.169.0，但不要假定 Pages 一定运行 0.169.0。
 - **`pnpm audit` 在华为云镜像返回 405。** 使用 `pnpm run audit` 内置的 npmjs registry。
-- **历史内容不满足新契约。** 归档文章存在空 `description`、YAML front matter、正文极短等情况；校验脚本只告警，不要批量改写。
 - **`pages.dev` 可能拦截 CI 机房 IP。** 冒烟返回 403 不一定是站点坏了；用 `SITE_ORIGIN` 指向可达的预览地址复核。
 - **本周无公开活动时周报会跳过。** 不要为了“有产出”让模型编造活动。
 - **文档漂移由 `verify:docs` 拦截。** 新增文档要登记 `docs/README.md`，新增工作流要登记 `docs/CI.md`，改版本文件要同步 `docs/CI.md`；不要扩大忽略名单或删检查。
