@@ -53,18 +53,14 @@
     "license": "Apache-2.0 OR MulanPSL-2.0",
     "type": "commonjs",
     "devDependencies": {
-        "@babel/cli": "^8.1.0",
-        "@babel/core": "^8.1.5",
-        "@babel/preset-env": "^8.0.7",
-        "@babel/preset-typescript": "^8.0.7",
         "@playwright/test": "^1.65.2",
         "@types/node": "^26.6.11",
-        "@typescript-eslint/eslint-plugin": "^8.72.2",
+        "@typescript-eslint/eslint-plugin": "^8.75.0",
         "@typescript-eslint/parser": "^8.75.0",
-        "eslint": "^10.15.0",
+        "eslint": "^10.16.0",
         "prettier": "^3.10.2",
         "typescript": "~6.0.3",
-        "typescript-eslint": "^8.72.2"
+        "typescript-eslint": "^8.75.0"
     },
     "dependencies": {
         "dotenv": "^18.0.10"
