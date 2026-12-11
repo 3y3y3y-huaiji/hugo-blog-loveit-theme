@@ -88,7 +88,7 @@ hasCJKLanguage = true
     weight = 1
     identifier = "posts"
     name = "文章"
-    url = "/posts/"
+    pageRef = "/posts"
   [[menu.main]]
     weight = 2
     identifier = "tags"
@@ -103,7 +103,7 @@ hasCJKLanguage = true
     weight = 4
     identifier = "about"
     name = "关于"
-    url = "/about/"
+    pageRef = "/about"
   [[menu.main]]
     weight = 5
     name = "Search"

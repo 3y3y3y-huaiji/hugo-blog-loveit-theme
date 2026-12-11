@@ -1,30 +1,38 @@
 +++
 title = "关于"
-date = 2026-12-11T14:00:00+08:00
+date = 2026-12-11T19:00:00+08:00
 draft = false
 author = "安卓人"
-description = "关于安卓人与这个个人技术博客：聚焦形式化验证、数学与 AI 研究、系统与编译器工程。"
-summary = "关于安卓人与这个个人技术博客：关注方向、站点架构与联系方式。"
-keywords = ["安卓人", "个人博客", "Lean 4", "Mathlib4", "数学", "AI", "系统工程"]
+description = "安卓人的个人技术站：聚焦形式化验证、系统工程与受控实证分析。"
+summary = "站点定位、内容规范、技术栈与联系方式。"
+keywords = ["安卓人", "个人博客", "Lean 4", "系统工程", "编译器", "实证评估"]
 +++
 
-我是**安卓人**，一个把时间花在形式化验证、数学与 AI 研究、以及系统工程上的开发者。
+**安卓人**的个人技术站点，用于归档形式化验证、系统工程、编译器与工具链相关的实证分析与工程笔记。
 
-## 关注方向
+## 主题范围
 
-- **形式化验证与数学**：Lean 4、Mathlib4，关心定理证明的工程化工具链，以及如何把严谨的数学推导更自然地写进代码和文章里。
-- **AI 与模型架构**：几何深度学习、注意力机制与大模型底层结构实验，偏好从数学直觉与可复现的小规模实验切入。
-- **系统与编译器工程**：TypeScript、Rust、Python、Go 与边缘计算，重视静态类型约束、清晰边界与可验证的自动化工程实践。
+| 领域 | 关注切入点 |
+| :--- | :--- |
+| **形式化验证与数学工具链** | Lean 4、Mathlib4、浏览器端 Wasm64 / OPFS 构建管线与证明工程化 |
+| **编译器与底层系统** | C++ / Rust / Zig 语义模型与 LLVM / GCC 后端优化、SIMD 向量化、内存序与硬件微架构 |
+| **软件工程与工具链治理** | 包管理器与依赖图健全性、软件供应链默认防御、CI/CD 零信任门禁与自动化校验 |
 
-## 关于这个博客
+## 文章规范
 
-这里用来沉淀我长期关注的研究笔记、项目复盘、数学推导和工程思考。
+本站正式技术文章遵循**受控实证与形式化建模**范式：
 
-- **技术栈**：基于 [Hugo](https://gohugo.io/) 与 [Hextra](https://imfing.github.io/hextra/) 构建，使用 Goldmark 原生 `passthrough` 与构建期 KaTeX 预渲染数学公式，零客户端渲染抖动。
-- **工程与部署**：代码与文章由 GitHub 托管，经 GitHub Actions 完成格式、类型、内容契约、Playwright E2E 与全站断链校验后自动部署至 Cloudflare Pages。
-- **开源与内容许可**：仓库代码采用 `Apache-2.0 OR MulanPSL-2.0` 双许可，博客文章与原创内容默认采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
+- **显式建模**：涉及架构权衡或技术选型时，给出可检验的代价函数、约束条件与结论翻转边界，避免脱离前提的定性断言。
+- **一手可复现数据**：性能、存储与编译器代码生成结论均附带硬件/内核/工具链版本基线、重复试验统计（中位数与 IQR）以及机器可读的 JSON 制品清单（Artifact Manifest）。
+- **明确有效性威胁**：显式披露内部、外部、构念与结论四类有效性威胁及数据边界。
 
-## 找到我
+## 站点架构与许可
+
+- **构建与渲染**：[Hugo Extended](https://gohugo.io/) + [Hextra](https://imfing.github.io/hextra/)，启用 Goldmark `passthrough` 与构建期 KaTeX 数学公式渲染。
+- **校验与部署**：GitHub 托管源码，经 GitHub Actions 执行格式、ESLint、TypeScript 类型检查、单元测试、内容契约与产物校验后自动部署至 Cloudflare Pages。
+- **开源许可**：站点仓库代码采用 `Apache-2.0 OR MulanPSL-2.0` 双许可；原创文章默认采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
+
+## 联系方式
 
 - GitHub：[3y3y3y-huaiji](https://github.com/3y3y3y-huaiji)
 - 博客仓库：[hugo-blog-loveit-theme](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme)
