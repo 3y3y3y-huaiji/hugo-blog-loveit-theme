@@ -53,7 +53,7 @@
     "type": "commonjs",
     "devDependencies": {
         "@babel/cli": "^8.1.0",
-        "@babel/core": "^8.1.0",
+        "@babel/core": "^8.1.5",
         "@babel/preset-env": "^8.0.7",
         "@babel/preset-typescript": "^8.0.7",
         "@playwright/test": "^1.65.0",
