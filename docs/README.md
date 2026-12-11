@@ -1,5 +1,5 @@
 **何时读我**：第一次查技术文档、不确定某个主题写在哪份文件时先读这里。
-**单一事实来源**：站点地址只认 `hugo.toml` 的 `baseURL`；版本只认 `.ci-node-version` / `.node-version` / `.hugo-version`；周报范围只认 `config/weekly-report.json`。
+**单一事实来源**：站点地址只认 `hugo.toml` 的 `baseURL`；版本只认 `.ci-node-version` / `.node-version` / `.hugo-version`；写作风格约束只认 `prompts/blog-voice.md`。
 **维护边界**：本页只做索引与阅读顺序，不复制细节；新增或删除 `docs/*.md` 时必须同步本页，`pnpm run verify:docs` 会强制校验。
 
 简体中文（技术文档目前以中文为主，README 提供中英双语）
@@ -12,12 +12,11 @@
 
 | 文档 | 读它来解决什么 |
 | --- | --- |
-| [开发与运维手册](development-guide.md) | 技术栈、本地开发、周报链路、CI 流水线与故障排查 |
+| [开发与运维手册](development-guide.md) | 技术栈、本地开发、文章发布、CI 流水线与故障排查 |
 | [CI / CD 工作流地图](CI.md) | 每个 GitHub Actions 工作流的触发、权限、Secrets 与 required checks |
 | [架构决策记录（ADR）](DECISIONS.md) | 为什么这样设计，以及哪些方案禁止回退 |
 | [Cloudflare Pages 部署](cloudflare-deployment.md) | 构建配置、域名、响应头、自动部署与排障 |
 | [多平台图文联动](multi-platform-publish.md) | 个人博客一键编译与分发至微信公众号、知乎专栏 |
-| [周报自动生成配置](weekly-report-setup.md) | 写作模型、采集范围、Secrets、定时与本地测试 |
 | [TypeScript 重构与静态分析](ts-refactoring-guide.md) | ESLint / tsc 的脚本与 E2E 编译及静态分析方式 |
 
 ## 历史快照
@@ -36,9 +35,10 @@
 - 参与流程（分支、提交、门禁、红线）：[CONTRIBUTING](../CONTRIBUTING.md)（[English](../CONTRIBUTING.en.md)）
 - 漏洞上报与支持范围：[SECURITY](../SECURITY.md)
 - AI Agent 根目录宪章（SSOT）：[AGENTS.md](../AGENTS.md)（`scripts/` 子规范见 [scripts/AGENTS.md](../scripts/AGENTS.md)）
+- 个人博客写作风格与去人机味约束：[prompts/blog-voice.md](../prompts/blog-voice.md)
 
 ## 当前基线
 
 - 站点：<https://blog.sumingkai.de5.net/>，经 `.github/workflows/deploy-pages.yml`（GitHub Actions + Wrangler）构建并部署至 Cloudflare Pages，构建命令 `hugo --gc --minify`。
 - 版本：CI Node 26.13.1、Pages Node 24、Hugo Extended 0.172.0（构建期 KaTeX）；分别以 `.ci-node-version`、`.node-version`、`.hugo-version` 为准。
-- 周报：每周一 08:00（北京时间）采集公开 GitHub 活动，OpenCode + Step 5 Preview 写作，校验后创建 PR，人工合并后部署。
+- 写作：直接对话协同写作或手工撰写博文（遵循 `prompts/blog-voice.md`），经 PR 通过 CI 门禁并合并后自动部署；如需同步分发至微信公众号或知乎，使用 `pnpm run publish:build` / `pnpm run publish:wechat`。

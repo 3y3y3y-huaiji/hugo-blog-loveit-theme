@@ -1,4 +1,4 @@
-# 安卓人的技术周记
+# 安卓人的博客
 
 [English](README.en.md)
 
@@ -7,7 +7,7 @@
 [![Code License](https://badgen.net/badge/Code/Apache--2.0%20%7C%20MulanPSL--2.0/green)](LICENSE)
 [![Content License](https://badgen.net/badge/Content/CC%20BY%204.0/blue)](LICENSE-CONTENT)
 
-基于 **Hugo + Hextra** 构建的个人技术博客与周记，托管于 **Cloudflare Pages**，评论区接入本仓 **GitHub Discussions（Giscus）**，日常构建、周报与 Pages 巡检通过 GitHub Actions 自动化完成。
+基于 **Hugo + Hextra** 构建的个人博客，托管于 **Cloudflare Pages**，评论区接入本仓 **GitHub Discussions（Giscus）**，日常构建、部署与 Pages 巡检通过 GitHub Actions 自动化完成。
 
 - **在线站点**：<https://blog.sumingkai.de5.net/>
 - **评论与交流**：[GitHub Discussions](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/discussions)
@@ -16,7 +16,7 @@
 
 ```bash
 pnpm install
-pnpm run build     # 编译主题 JS + Hugo 生成 public/
+pnpm run build     # Hugo 生成 public/
 pnpm run check     # 格式、Lint、类型检查、单测、内容与文档校验
 hugo server -D     # 本地预览
 ```

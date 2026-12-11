@@ -1,4 +1,4 @@
-# Android's Tech Weekly
+# Android's Blog
 
 [简体中文](README.md)
 
@@ -7,7 +7,7 @@
 [![Code License](https://badgen.net/badge/Code/Apache--2.0%20%7C%20MulanPSL--2.0/green)](LICENSE)
 [![Content License](https://badgen.net/badge/Content/CC%20BY%204.0/blue)](LICENSE-CONTENT)
 
-A personal tech blog and weekly journal built with **Hugo + Hextra**, hosted on **Cloudflare Pages**, with comments powered by **GitHub Discussions (Giscus)** and routine checks/ops automated via GitHub Actions.
+A personal blog built with **Hugo + Hextra**, hosted on **Cloudflare Pages**, with comments powered by **GitHub Discussions (Giscus)** and routine checks, deployment, and ops automated via GitHub Actions.
 
 - **Live Site**: <https://blog.sumingkai.de5.net/>
 - **Comments**: [GitHub Discussions](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/discussions)
@@ -16,7 +16,7 @@ A personal tech blog and weekly journal built with **Hugo + Hextra**, hosted on 
 
 ```bash
 pnpm install
-pnpm run build     # Build theme JS + Hugo site into public/
+pnpm run build     # Build Hugo site into public/
 pnpm run check     # Format, lint, typecheck, unit tests, content & docs checks
 hugo server -D     # Local preview
 ```

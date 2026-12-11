@@ -16,8 +16,8 @@
 | Build command | `hugo --gc --minify` |
 | Build output directory | `public` |
 | Root directory | 仓库根目录 |
-| `HUGO_VERSION` | 可选；不设置时使用 Pages 默认 `0.147.7`。模板兼容 0.140+，如需与 CI 对齐可设为 `0.172.0` |
-| `NODE_VERSION` | 无需设置；Pages 读取 `.node-version`（`24`）并自动执行 `pnpm install` |
+| `HUGO_VERSION` | 由仓内 `.hugo-version` 锁定为 `0.172.0` |
+| `NODE_VERSION` | 保留 `.node-version`（`24`）；CI 与部署使用 `.ci-node-version`（`26.13.1`） |
 
 站点构建与部署已完全迁移至 GitHub Actions（`.github/workflows/deploy-pages.yml`），Hugo 版本由仓内 `.hugo-version` 单一事实来源控制，Cloudflare Pages 后台不再运行构建命令。
 
@@ -27,7 +27,6 @@
 
 - 生产域名：https://blog.sumingkai.de5.net/
 - 页面通过 `<link rel="canonical">` 统一指向该域名。
-- Pull Request 会自动生成独立的 Preview URL，用于合并前验证。
 
 ---
 
@@ -46,11 +45,8 @@
 
 1. 从 `main` 创建 Feature 分支并提交修改；
 2. 推送分支并创建 Pull Request；
-3. GitHub Actions 执行 Prettier、ESLint、类型检查、文档门禁、内容契约、单测、Hugo 构建、产物契约、依赖审计、死链检查与浏览器 E2E；
-4. Cloudflare Pages 生成 Preview URL；
-5. 合并到 `main` 后，Pages 自动构建并发布到生产域名。
-
-周报任务每周一 08:00（北京时间）生成 `content/posts/weekly-YYYY-Www.md`，用 `WEEKLY_PR_TOKEN` 创建 `weekly-report/*` 分支和 PR；人工合并后由 Pages 构建发布，`ci.yml` 通过 `workflow_run` 对周报提交补跑检查。
+3. GitHub Actions 执行治理门禁、Prettier、ESLint、类型检查、文档门禁、内容契约、单测、Hugo 构建、产物契约、依赖审计、死链检查与浏览器 E2E；
+4. 合并到 `main` 后，`.github/workflows/deploy-pages.yml` 自动构建并通过 Wrangler 发布到生产域名。
 
 ---
 
@@ -69,12 +65,9 @@ hugo --gc --minify
 
 ### 构建失败
 
-- 若设置了 `HUGO_VERSION`，确认其未被改回旧版本（模板兼容 0.140+，但 CI 使用 0.172.0 验证）；
+- 确认本地与 CI 的 Hugo 版本均与 `.hugo-version`（`0.172.0`）一致；
 - 在本地执行 `hugo --gc --minify` 复现错误；
 - 检查 `hugo.toml` 的 `baseURL` 是否为 `https://blog.sumingkai.de5.net/`。
-
-### 页面样式或交互异常
-
 
 ### 自定义域名无法访问
 
