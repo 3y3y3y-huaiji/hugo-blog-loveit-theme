@@ -8,10 +8,6 @@ on:
         branches:
             - main
     workflow_dispatch:
-    workflow_run:
-        # GITHUB_TOKEN 发起的 push 不会触发 push workflow；周报任务完成后显式接上 CI。
-        workflows: ['Weekly GitHub Report']
-        types: [completed]
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,7 +20,6 @@ jobs:
     static:
         name: Theme Lint & Typecheck
         runs-on: ubuntu-latest
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
         timeout-minutes: 10
         steps:
             - name: Print Host Parameters
@@ -47,18 +42,18 @@ jobs:
                   } | tee -a "$GITHUB_STEP_SUMMARY"
 
             - name: Checkout Repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  ref: ${{ github.event.workflow_run.head_branch || github.ref }}
                   fetch-depth: 1
+                  persist-credentials: false
 
             - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
               with:
                   version: 11.22.0
 
             - name: Setup Node.js
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .ci-node-version
                   cache: 'pnpm'
@@ -81,7 +76,6 @@ jobs:
     content:
         name: Content Contract & Tests
         runs-on: ubuntu-latest
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
         timeout-minutes: 10
         steps:
             - name: Print Host Parameters
@@ -104,18 +98,18 @@ jobs:
                   } | tee -a "$GITHUB_STEP_SUMMARY"
 
             - name: Checkout Repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  ref: ${{ github.event.workflow_run.head_branch || github.ref }}
                   fetch-depth: 1
+                  persist-credentials: false
 
             - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
               with:
                   version: 11.22.0
 
             - name: Setup Node.js
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .ci-node-version
                   cache: 'pnpm'
@@ -135,7 +129,6 @@ jobs:
     build:
         name: Hugo Site Build Test
         runs-on: ubuntu-latest
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
         timeout-minutes: 15
         steps:
             - name: Print Host Parameters
@@ -158,18 +151,18 @@ jobs:
                   } | tee -a "$GITHUB_STEP_SUMMARY"
 
             - name: Checkout Repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  ref: ${{ github.event.workflow_run.head_branch || github.ref }}
                   fetch-depth: 1
+                  persist-credentials: false
 
             - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
               with:
                   version: 11.22.0
 
             - name: Setup Node.js
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .ci-node-version
                   cache: 'pnpm'
@@ -187,7 +180,7 @@ jobs:
               run: echo "HUGO_VERSION=$(cat .hugo-version)" >> "$GITHUB_ENV"
 
             - name: Setup Hugo Extended
-              uses: peaceiris/actions-hugo@v3
+              uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3
               with:
                   hugo-version: ${{ env.HUGO_VERSION }}
                   extended: true
@@ -199,7 +192,7 @@ jobs:
               run: pnpm run verify:build
 
             - name: Upload Built Site Artifact
-              uses: actions/upload-artifact@v7
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: site-public
                   path: public/
@@ -208,7 +201,6 @@ jobs:
     audit:
         name: Production Dependency Audit
         runs-on: ubuntu-latest
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
         timeout-minutes: 10
         steps:
             - name: Print Host Parameters
@@ -231,13 +223,13 @@ jobs:
                   } | tee -a "$GITHUB_STEP_SUMMARY"
 
             - name: Checkout Repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  ref: ${{ github.event.workflow_run.head_branch || github.ref }}
                   fetch-depth: 1
+                  persist-credentials: false
 
             - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
               with:
                   version: 11.22.0
 
@@ -248,7 +240,6 @@ jobs:
         name: Site Link Integrity
         needs: build
         runs-on: ubuntu-latest
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
         timeout-minutes: 10
         steps:
             - name: Print Host Parameters
@@ -271,13 +262,13 @@ jobs:
                   } | tee -a "$GITHUB_STEP_SUMMARY"
 
             - name: Checkout Repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  ref: ${{ github.event.workflow_run.head_branch || github.ref }}
                   fetch-depth: 1
+                  persist-credentials: false
 
             - name: Download Built Site Artifact
-              uses: actions/download-artifact@v8
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: site-public
                   path: public/
@@ -286,7 +277,7 @@ jobs:
               run: echo "LYCHEE_ROOT=$GITHUB_WORKSPACE/public" >> "$GITHUB_ENV"
 
             - name: Check Links with Lychee
-              uses: lycheeverse/lychee-action@v2
+              uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
               with:
                   args: --exclude-all-private --exclude "mailto:" --exclude "hugo-blog-loveit-theme.pages.dev" --exclude "blog.sumingkai.de5.net" --exclude "limitlessprojects/Go-Hybrid/issues" --exclude "openai.com" --exclude "website-datenbank.de" --exclude "archive" --exclude-path "public/archive" --exclude-path "public/robots.txt" --max-retries 3 --retry-wait-time 2 --timeout 20 --root-dir "${{ env.LYCHEE_ROOT }}" public
                   fail: true
@@ -295,7 +286,6 @@ jobs:
         name: Browser E2E
         needs: build
         runs-on: ubuntu-latest
-        if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
         timeout-minutes: 20
         steps:
             - name: Print Host Parameters
@@ -318,18 +308,18 @@ jobs:
                   } | tee -a "$GITHUB_STEP_SUMMARY"
 
             - name: Checkout Repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
-                  ref: ${{ github.event.workflow_run.head_branch || github.ref }}
                   fetch-depth: 1
+                  persist-credentials: false
 
             - name: Setup pnpm
-              uses: pnpm/action-setup@v6
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
               with:
                   version: 11.22.0
 
             - name: Setup Node.js
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
                   node-version-file: .ci-node-version
                   cache: 'pnpm'
@@ -341,7 +331,7 @@ jobs:
               run: pnpm run build:scripts
 
             - name: Download Built Site Artifact
-              uses: actions/download-artifact@v8
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
               with:
                   name: site-public
                   path: public/
@@ -354,7 +344,7 @@ jobs:
 
             - name: Upload Playwright Report
               if: failure()
-              uses: actions/upload-artifact@v7
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
               with:
                   name: playwright-report
                   path: playwright-report/

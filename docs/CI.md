@@ -4,17 +4,18 @@
 
 # CI / CD 工作流地图
 
-Actions 按职责拆成六条工作流。PR 门禁、定时周报、线上巡检、Cloudflare 间接管控与两条安全扫描互不耦合；站点构建部署仍由 Cloudflare Pages Git 集成负责，运维与统计报表通过受控的 `cloudflare-ops.yml` 间接调用 Cloudflare API。
+Actions 按职责拆成七条工作流。PR 门禁、Pages 发布、定时周报、线上巡检、Cloudflare 运维报表与两条安全扫描互不耦合；所有 Action 均锁定 40 位 Commit SHA 并禁用默认凭据持久化。
 
 ## 工作流一览
 
 | 工作流 | 触发 | 用途 | 产物 / 影响 |
 | --- | --- | --- | --- |
-| [ci.yml](../.github/workflows/ci.yml) | PR、push `main`、手动、周报完成后 `workflow_run` | 六个 job：`static` 格式/Lint/类型/文档门禁，`content` 内容契约与单测，`build` 主题编译 + Hugo 构建 + 产物契约，`audit` 生产依赖审计，`link-check` Lychee 死链，`e2e` Playwright | PR 检查结果，不部署 |
+| [ci.yml](../.github/workflows/ci.yml) | PR、push `main`、手动 | 六个 job：`static` 格式/Lint/类型/文档门禁，`content` 内容契约与单测，`build` 主题编译 + Hugo 构建 + 产物契约，`audit` 生产依赖审计，`link-check` Lychee 死链，`e2e` Playwright | PR 检查结果，不部署 |
 | [weekly-report.yml](../.github/workflows/weekly-report.yml) | 每周一 00:00 UTC（北京 08:00）、手动 | 采集公开 GitHub 活动 → OpenCode + Step 5 Preview 写作 → 内容契约校验 → 用 `WEEKLY_PR_TOKEN` 创建 `weekly-report/YYYY-Www` 分支与 PR | 周报 PR，需人工合并 |
 | [smoke.yml](../.github/workflows/smoke.yml) | 每天 01:00 UTC、手动 | 对线上站点做冒烟巡检，捕捉证书、路由与静态资源回归 | 只读 |
 | [codeql.yml](../.github/workflows/codeql.yml) | PR、push `main`、每周一 03:17 UTC、手动 | `javascript-typescript` SAST 静态安全分析并上传 SARIF | GitHub Security 告警 |
 | [scorecard.yml](../.github/workflows/scorecard.yml) | 分支保护变更、push `main`、每周一 04:23 UTC、手动 | OpenSSF Scorecard 供应链安全评分并上传 SARIF | OpenSSF Scorecard / SARIF |
+| [deploy-pages.yml](../.github/workflows/deploy-pages.yml) | push `main`、手动 | 编译主题与 Hugo、通过构建产物契约后经 `wrangler pages deploy` 发布到 Cloudflare Pages | 线上站点更新 |
 | [cloudflare-ops.yml](../.github/workflows/cloudflare-ops.yml) | 每周一 01:30 UTC、手动（`inspect`/`analytics`/`rollback`/`retry`） | 间接巡检 Cloudflare Pages 配置与部署、拉取 Web Analytics 统计报表或执行回滚/重试 | 脱敏报表 Artifact（`cloudflare-ops-report`，保留 14 天） |
 
 ## ci.yml 的六个 job
@@ -33,8 +34,6 @@ Actions 按职责拆成六条工作流。PR 门禁、定时周报、线上巡检
 ## 触发与接续约定
 
 - `weekly-report.yml` 用 `WEEKLY_PR_TOKEN` 推送 `weekly-report/*` 分支并创建 PR；新 PR 自动触发 `ci.yml`。分支已存在时用 `gh workflow run ci.yml` 补跑。
-- `ci.yml` 额外声明 `workflow_run` 接续周报工作流，避免“周报完成后没有门禁”的盲区。
-- `workflow_run` 场景下 checkout 显式使用 `github.event.workflow_run.head_branch || github.ref`，确保检出的是最新分支。
 - `main` 受保护，人工与 Agent 改动都必须走 PR；不要新增直推 `main` 的 workflow。
 
 ## 版本基线
@@ -56,8 +55,8 @@ Cloudflare Pages 未设置 `HUGO_VERSION` 时使用平台默认版本（当前 0
 | `NVIDIA_API_KEY_2` / `NVIDIA_API_KEY_3` | 可选备用 key，按顺序探测 |
 | `GH_PAT` | 公开仓库只读 PAT，用于跨仓库采集活动 |
 | `WEEKLY_PR_TOKEN` | 仅本仓库 `Pull requests: Read and write` + `Contents: Read`，用于创建周报 PR |
-| `CLOUDFLARE_API_TOKEN` | 受限自定义 Cloudflare API Token（Pages Edit + Account Analytics Read），仅用于 `cloudflare-ops.yml` |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID，仅用于 `cloudflare-ops.yml` |
+| `CLOUDFLARE_API_TOKEN` | 受限自定义 Cloudflare API Token（Pages Edit + Account Analytics Read），用于 `deploy-pages.yml` 与 `cloudflare-ops.yml` |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID，用于 `deploy-pages.yml` 与 `cloudflare-ops.yml` |
 | `SITE_ORIGIN`（变量，可选） | 部署后冒烟目标，默认 `https://blog.sumingkai.de5.net` |
 
 ## 常见操作

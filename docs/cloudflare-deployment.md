@@ -4,7 +4,7 @@
 
 # ☁️ Cloudflare Pages 部署指南
 
-本站通过 Cloudflare Pages 的 GitHub 集成自动部署；同时支持通过受控工作流 `.github/workflows/cloudflare-ops.yml`（依赖仓库 Secrets 中的受限 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`）执行只读巡检、Web Analytics 统计报表导出（输出为 Artifact）及部署回滚/重试。
+本站已断开 Cloudflare Pages 原生 Git 集成，统一通过 GitHub Actions 工作流 `.github/workflows/deploy-pages.yml`（`wrangler pages deploy`）在合并到 `main` 后自动构建并发布；日常巡检、统计报表与回滚通过 `.github/workflows/cloudflare-ops.yml` 执行。两者共用仓库 Secrets 中的受限 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`。
 
 ---
 
