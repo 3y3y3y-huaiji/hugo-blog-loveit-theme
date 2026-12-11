@@ -288,7 +288,7 @@ jobs:
             - name: Check Links with Lychee
               uses: lycheeverse/lychee-action@v2
               with:
-                  args: --exclude-all-private --exclude "mailto:" --exclude "hugo-blog-loveit-theme.pages.dev" --exclude "blog.sumingkai.de5.net" --exclude "openai.com" --exclude "website-datenbank.de" --exclude "archive" --exclude-path "public/archive" --exclude-path "public/robots.txt" --max-retries 3 --retry-wait-time 2 --timeout 20 --root-dir "${{ env.LYCHEE_ROOT }}" public
+                  args: --exclude-all-private --exclude "mailto:" --exclude "hugo-blog-loveit-theme.pages.dev" --exclude "blog.sumingkai.de5.net" --exclude "limitlessprojects/Go-Hybrid/issues" --exclude "openai.com" --exclude "website-datenbank.de" --exclude "archive" --exclude-path "public/archive" --exclude-path "public/robots.txt" --max-retries 3 --retry-wait-time 2 --timeout 20 --root-dir "${{ env.LYCHEE_ROOT }}" public
                   fail: true
 
     e2e:

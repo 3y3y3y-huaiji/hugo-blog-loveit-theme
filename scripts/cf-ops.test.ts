@@ -85,7 +85,8 @@ test('runCfOps inspect 返回脱敏后的项目与部署报告', async () => {
     );
 
     assert.equal(res.project, 'hugo-blog-loveit-theme');
-    assert.ok(res.markdown.includes('blog.sumingkai.de5.net'));
+    const target = res.data.target as { domains: string[] };
+    assert.deepEqual(target.domains, ['blog.sumingkai.de5.net']);
     assert.ok(res.markdown.includes('`[REDACTED]`'));
     assert.ok(!res.markdown.includes('top-secret'));
     assert.ok(res.markdown.includes('dep-001'));
@@ -141,8 +142,11 @@ test('runCfOps analytics 汇总 GraphQL RUM 数据并生成 Markdown', async () 
     );
 
     assert.ok(res.summary.includes('Pageviews=120'));
-    assert.ok(res.markdown.includes('github.com'));
-    assert.ok(res.markdown.includes('blog.sumingkai.de5.net'));
+    const topReferers = res.data.topReferers as Array<{ key: string; pageviews: number }>;
+    const sites = res.data.sites as Array<{ host?: string }>;
+    assert.equal(topReferers[0]?.key, 'github.com');
+    assert.equal(sites[0]?.host, 'blog.sumingkai.de5.net');
+    assert.ok(res.markdown.includes('总浏览量（Pageviews）：**120**'));
 });
 
 test('runCfOps rollback 在缺少 deploymentId 时拒绝执行', async () => {
