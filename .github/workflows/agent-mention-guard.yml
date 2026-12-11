@@ -1,0 +1,54 @@
+name: Agent Mention Guard
+
+on:
+    issues:
+        types: [opened]
+    issue_comment:
+        types: [created]
+    pull_request_target:
+        types: [opened]
+
+permissions: {}
+
+concurrency:
+    group: agent-mention-guard-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: false
+
+jobs:
+    triage:
+        name: Triage Agent Mentions
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            issues: write
+            pull-requests: write
+        steps:
+            - name: Checkout Default Branch
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: main
+                  fetch-depth: 1
+                  persist-credentials: false
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+              with:
+                  version: 11.22.0
+
+            - name: Setup Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .ci-node-version
+                  cache: 'pnpm'
+
+            - name: Install Dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build Scripts
+              run: pnpm run build:scripts
+
+            - name: Triage Mention
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: node dist/check-agent-guard.js --triage-mention
