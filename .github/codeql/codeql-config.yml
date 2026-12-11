@@ -1,0 +1,8 @@
+name: 'CodeQL Config'
+
+paths-ignore:
+    - 'themes/LoveIt/assets/lib/**'
+    - 'themes/LoveIt/assets/js/**'
+    - 'themes/LoveIt/exampleSite/**'
+    - 'dist/**'
+    - 'public/**'

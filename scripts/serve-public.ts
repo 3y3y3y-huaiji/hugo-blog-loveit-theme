@@ -25,7 +25,31 @@ const MIME_TYPES: Record<string, string> = {
     '.ico': 'image/x-icon',
 };
 
-export function resolveFile(pathname: string, publicDir: string = PUBLIC_DIR): string | null {
+/** 递归索引 publicDir 内所有真实文件（仅从文件系统构建白名单，阻断请求路径污染）。 */
+function buildFileIndex(rootDir: string): Map<string, string> {
+    const index = new Map<string, string>();
+    const resolvedRoot = path.resolve(rootDir);
+    if (!fs.existsSync(resolvedRoot)) {
+        return index;
+    }
+
+    const walk = (currentDir: string, relPrefix: string): void => {
+        for (const entry of fs.readdirSync(currentDir, { withFileTypes: true })) {
+            const fullPath = path.join(currentDir, entry.name);
+            const relPosix = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+            if (entry.isDirectory()) {
+                walk(fullPath, relPosix);
+            } else if (entry.isFile()) {
+                index.set(relPosix, fullPath);
+            }
+        }
+    };
+
+    walk(resolvedRoot, '');
+    return index;
+}
+
+function lookupInIndex(pathname: string, index: Map<string, string>): string | null {
     let decoded: string;
     try {
         decoded = decodeURIComponent(pathname.split('?')[0]);
@@ -33,31 +57,28 @@ export function resolveFile(pathname: string, publicDir: string = PUBLIC_DIR): s
         return null;
     }
 
-    const relative = path.normalize(decoded).replace(/^([/\\])+/, '');
-    if (relative.startsWith('..')) {
+    const normalized = path.posix.normalize(decoded);
+    if (normalized.includes('..')) {
         return null;
     }
 
-    const rootDir = path.resolve(publicDir);
-    const base = path.resolve(rootDir, relative);
-    if (base !== rootDir && !base.startsWith(`${rootDir}${path.sep}`)) {
-        return null;
-    }
-
-    const candidates = decoded.endsWith('/')
-        ? [path.join(base, 'index.html')]
-        : [base, `${base}.html`, path.join(base, 'index.html')];
+    const rel = normalized.replace(/^\/+/, '');
+    const candidates =
+        rel === '' || decoded.endsWith('/')
+            ? [rel ? `${rel}/index.html` : 'index.html']
+            : [rel, `${rel}.html`, `${rel}/index.html`];
 
     for (const candidate of candidates) {
-        try {
-            if (fs.statSync(candidate).isFile()) {
-                return candidate;
-            }
-        } catch {
-            // 尝试下一个候选路径
+        const hit = index.get(candidate);
+        if (hit) {
+            return hit;
         }
     }
     return null;
+}
+
+export function resolveFile(pathname: string, publicDir: string = PUBLIC_DIR): string | null {
+    return lookupInIndex(pathname, buildFileIndex(publicDir));
 }
 
 function sendFile(response: http.ServerResponse, filePath: string, statusCode = 200): void {
@@ -70,6 +91,9 @@ function sendFile(response: http.ServerResponse, filePath: string, statusCode = 
 }
 
 export function createPublicServer(publicDir: string = PUBLIC_DIR): http.Server {
+    const fileIndex = buildFileIndex(publicDir);
+    const notFoundPage = fileIndex.get('404.html') ?? null;
+
     return http.createServer((request, response) => {
         if (request.method !== 'GET' && request.method !== 'HEAD') {
             response.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -77,7 +101,7 @@ export function createPublicServer(publicDir: string = PUBLIC_DIR): http.Server 
             return;
         }
 
-        const filePath = resolveFile(request.url || '/', publicDir);
+        const filePath = lookupInIndex(request.url || '/', fileIndex);
         if (filePath) {
             if (request.method === 'HEAD') {
                 const ext = path.extname(filePath).toLowerCase();
@@ -92,8 +116,7 @@ export function createPublicServer(publicDir: string = PUBLIC_DIR): http.Server 
             return;
         }
 
-        const notFoundPage = path.join(publicDir, '404.html');
-        if (fs.existsSync(notFoundPage)) {
+        if (notFoundPage) {
             if (request.method === 'HEAD') {
                 response.writeHead(404, {
                     'Content-Type': 'text/html; charset=utf-8',
