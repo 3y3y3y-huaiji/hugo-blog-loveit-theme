@@ -4,9 +4,10 @@
 
 <!-- 一段话说清楚：改了什么、为什么改、用户能感知到什么变化 -->
 
-## 关联
+## 关联与清单联动
 
-<!-- Closes #123 / 关联 Issue 或文章链接 -->
+<!-- Refs: #54 -->
+<!-- Check: 关键词1, 关键词2 -->
 
 ## 变更类型
 
@@ -32,12 +33,12 @@
 - [ ] `pnpm run check:full`（主题 / 布局 / Hugo 配置）
 - [ ] 只改了文档，交给 CI 验证
 
-## 红线自查（详见 .agents/AGENTS.md）
+## 红线自查（详见 AGENTS.md）
 
 - [ ] 未新增硬编码域名，站点地址仍只来自 `hugo.toml` 的 `baseURL`
 - [ ] 未合并 `.ci-node-version` 与 `.node-version` 的职责
 - [ ] 未改周报输出标记 `TITLE/DESCRIPTION/BODY/END_OF_REPORT`
-- [ ] 未批量改写 `content/archive/` 归档文章
+- [ ] 修改受保护门禁/工作流/AGENTS 时已说明原因并等待维护者添加 `allow-gate-edit` 标签
 - [ ] 未提交任何真实密钥
 - [ ] 新增或修正了对应文档，`pnpm run verify:docs` 通过
 

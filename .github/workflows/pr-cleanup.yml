@@ -1,0 +1,37 @@
+name: PR Branch Cleanup
+
+on:
+    pull_request:
+        types: [closed]
+
+permissions: {}
+
+jobs:
+    cleanup:
+        name: Delete Merged PR Branch
+        if: >-
+            github.event.pull_request.merged == true &&
+            github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: write
+        steps:
+            - name: Delete Merged Branch
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  REPO: ${{ github.repository }}
+                  BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+              run: |
+                  case "$BRANCH_NAME" in
+                    main|release/*|spike/*)
+                      echo "Protected branch '$BRANCH_NAME'; skipping deletion."
+                      exit 0
+                      ;;
+                  esac
+                  ENCODED_BRANCH=$(node -p "process.env.BRANCH_NAME.split('/').map(encodeURIComponent).join('/')")
+                  if gh api --method DELETE "repos/${REPO}/git/refs/heads/${ENCODED_BRANCH}"; then
+                    echo "Deleted merged branch '${BRANCH_NAME}'."
+                  else
+                    echo "Branch '${BRANCH_NAME}' already deleted or unavailable; ignoring."
+                  fi

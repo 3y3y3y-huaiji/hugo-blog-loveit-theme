@@ -13,10 +13,11 @@ import { ROOT } from './root.js';
  * 4. 版本单一事实来源（`.ci-node-version` / `.node-version` / `.hugo-version`）没有写进 CI 文档；
  * 5. `docs/README.md` 索引漏登记 `docs/` 下的文档；
  * 6. 活文档顶部缺少「何时读我 / 单一事实来源 / 维护边界」定位头；
- * 7. `.agents/AGENTS.md` 失控膨胀。
+ * 7. `AGENTS.md` / `.agents/AGENTS.md` / `scripts/AGENTS.md` 失控膨胀。
  */
 
 const ROOT_AGENTS_MAX_LINES = 200;
+const SCOPED_AGENTS_MAX_LINES = 120;
 const DOC_HEADER_WINDOW = 25;
 const DOC_HEADER_MARKERS = ['**何时读我**', '**单一事实来源**', '**维护边界**'];
 
@@ -46,12 +47,14 @@ export const collectLiveDocs = (rootDir: string): string[] => {
     const files: string[] = [];
 
     for (const name of [
+        'AGENTS.md',
         'README.md',
         'README.en.md',
         'CONTRIBUTING.md',
         'CONTRIBUTING.en.md',
         'SECURITY.md',
         '.agents/AGENTS.md',
+        'scripts/AGENTS.md',
     ]) {
         if (fs.existsSync(path.resolve(rootDir, name))) files.push(name);
     }
@@ -210,10 +213,17 @@ export const verifyDocs = (rootDir: string): string[] => {
         checkLinksAndPaths(rootDir, relFile, content, errors);
         checkCommands(relFile, content, knownScripts, errors);
 
-        if (relFile === '.agents/AGENTS.md') {
+        if (relFile === 'AGENTS.md' || relFile === '.agents/AGENTS.md') {
             const lines = countLines(content);
             if (lines > ROOT_AGENTS_MAX_LINES) {
-                errors.push(`.agents/AGENTS.md: 超出上限（${lines} > ${ROOT_AGENTS_MAX_LINES} 行）`);
+                errors.push(`${relFile}: 超出上限（${lines} > ${ROOT_AGENTS_MAX_LINES} 行）`);
+            }
+        }
+
+        if (relFile === 'scripts/AGENTS.md') {
+            const lines = countLines(content);
+            if (lines > SCOPED_AGENTS_MAX_LINES) {
+                errors.push(`${relFile}: 超出上限（${lines} > ${SCOPED_AGENTS_MAX_LINES} 行）`);
             }
         }
 

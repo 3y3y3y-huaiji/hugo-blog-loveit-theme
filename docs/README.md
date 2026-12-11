@@ -17,7 +17,7 @@
 | [架构决策记录（ADR）](DECISIONS.md) | 为什么这样设计，以及哪些方案禁止回退 |
 | [Cloudflare Pages 部署](cloudflare-deployment.md) | 构建配置、域名、响应头、自动部署与排障 |
 | [周报自动生成配置](weekly-report-setup.md) | 写作模型、采集范围、Secrets、定时与本地测试 |
-| [TypeScript 重构与静态分析](ts-refactoring-guide.md) | ESLint / tsc / Babel 的主题与脚本编译方式 |
+| [TypeScript 重构与静态分析](ts-refactoring-guide.md) | ESLint / tsc 的脚本与 E2E 编译及静态分析方式 |
 
 ## 历史快照
 
@@ -26,7 +26,7 @@
 | 文档 | 说明 |
 | --- | --- |
 | [项目状态](项目状态.md) | 某一时点的功能与部署状态摘要 |
-| [待办清单](待办清单.md) | 历史任务清单与完成情况 |
+| [待办清单](待办清单.md) | 历史任务清单与完成情况（当前总待办已迁移至 GitHub Roadmap Issue） |
 | [需求文档](需求文档.md) | 早期需求与验收标准 |
 
 ## 其他入口
@@ -34,10 +34,10 @@
 - 项目介绍与快速上手：[中文 README](../README.md) / [English README](../README.en.md)
 - 参与流程（分支、提交、门禁、红线）：[CONTRIBUTING](../CONTRIBUTING.md)（[English](../CONTRIBUTING.en.md)）
 - 漏洞上报与支持范围：[SECURITY](../SECURITY.md)
-- AI Agent 硬约束、单一事实来源与已知陷阱：[AGENTS](../.agents/AGENTS.md)
+- AI Agent 根目录宪章（SSOT）：[AGENTS.md](../AGENTS.md)（`scripts/` 子规范见 [scripts/AGENTS.md](../scripts/AGENTS.md)）
 
 ## 当前基线
 
-- 站点：<https://blog.sumingkai.de5.net/>，Cloudflare Pages Git 集成，构建命令 `hugo --gc --minify`。
-- 版本：CI Node 26.13.1、Pages Node 24、Hugo Extended 0.169.0；分别以 `.ci-node-version`、`.node-version`、`.hugo-version` 为准。
+- 站点：<https://blog.sumingkai.de5.net/>，经 `.github/workflows/deploy-pages.yml`（GitHub Actions + Wrangler）构建并部署至 Cloudflare Pages，构建命令 `hugo --gc --minify`。
+- 版本：CI Node 26.13.1、Pages Node 24、Hugo Extended 0.172.0（构建期 KaTeX）；分别以 `.ci-node-version`、`.node-version`、`.hugo-version` 为准。
 - 周报：每周一 08:00（北京时间）采集公开 GitHub 活动，OpenCode + Step 5 Preview 写作，校验后创建 PR，人工合并后部署。
