@@ -62,7 +62,7 @@ function lookupInIndex(pathname: string, index: Map<string, string>): string | n
         return null;
     }
 
-    const rel = normalized.replace(/^\/+/, '');
+    const rel = normalized.replace(/^\/+|\/+$/g, '');
     const candidates =
         rel === '' || decoded.endsWith('/')
             ? [rel ? `${rel}/index.html` : 'index.html']
