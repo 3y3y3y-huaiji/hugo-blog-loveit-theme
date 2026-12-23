@@ -1,0 +1,31 @@
+{{- $papers := site.Data.papers -}}
+{{- $total := len $papers -}}
+{{- $listed := 0 -}}
+{{- $withDoi := 0 -}}
+{{- range $papers -}}
+  {{- if .listed -}}{{- $listed = add $listed 1 -}}{{- end -}}
+  {{- if .zenodo_doi -}}{{- $withDoi = add $withDoi 1 -}}{{- end -}}
+{{- end -}}
+<p class="hx:text-sm hx:text-gray-600 hx:dark:text-gray-300">
+  数据来源：<a href="https://github.com/androidpoeple-research-bot/aixiv-research"><code>aixiv-research</code></a>（<code>papers/*/aixiv.json</code> 单一数据源，同步至本站 <code>data/papers.json</code>）。当前共收录 <strong>{{ $total }}</strong> 篇预印本（<strong>{{ $listed }}</strong> 篇已上架 aiXiv，<strong>{{ $withDoi }}</strong> 篇已铸造 Zenodo Concept DOI）。
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>论文标题</th>
+      <th>aiXiv</th>
+      <th>Zenodo Concept DOI</th>
+      <th>源码</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{- range $papers }}
+    <tr>
+      <td>{{ .title }}{{ with .category }} <span class="hx:text-xs hx:opacity-70">(<code>{{ . }}</code>)</span>{{ end }}</td>
+      <td><a href="{{ .aixiv_url }}"><code>{{ .aixiv_id }}</code></a>{{ with .version }}<span class="hx:text-xs hx:opacity-70"> v{{ . }}</span>{{ end }}{{ if eq .listed false }}<br><span class="hx:text-xs hx:opacity-70">审核中</span>{{ end }}</td>
+      <td>{{ if .zenodo_doi }}<a href="https://doi.org/{{ .zenodo_doi }}"><code>{{ .zenodo_doi }}</code></a>{{ else }}<span class="hx:text-xs hx:opacity-70">排队自动铸造中</span>{{ end }}</td>
+      <td><a href="{{ .source_url }}">GitHub</a></td>
+    </tr>
+    {{- end }}
+  </tbody>
+</table>
