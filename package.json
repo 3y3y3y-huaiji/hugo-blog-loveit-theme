@@ -51,7 +51,7 @@
     "license": "Apache-2.0 OR MulanPSL-2.0",
     "type": "commonjs",
     "devDependencies": {
-        "@playwright/test": "^1.65.2",
+        "@playwright/test": "^1.66.1",
         "@types/node": "^26.6.12",
         "@typescript-eslint/eslint-plugin": "^8.75.0",
         "@typescript-eslint/parser": "^8.77.0",
