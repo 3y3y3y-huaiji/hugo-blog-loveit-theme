@@ -84,3 +84,14 @@ test('verifyBuild 能检出非法或空的搜索索引', () => {
         fs.rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test('verifyBuild 支持生产构建带指纹的 zh-cn.search-data.min.<hash>.json', () => {
+    const dir = makeValidPublic();
+    fs.unlinkSync(path.join(dir, 'zh-cn.search-data.json'));
+    fs.writeFileSync(
+        path.join(dir, 'zh-cn.search-data.min.a1b2c3d4.json'),
+        JSON.stringify({ '/about/': { title: '关于', data: { '': '正文' } } }),
+    );
+    const { errors } = verifyBuild(dir);
+    assert.deepEqual(errors, []);
+});

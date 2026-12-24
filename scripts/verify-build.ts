@@ -8,9 +8,21 @@ import path from 'node:path';
 import { ROOT } from './root.js';
 
 const DEFAULT_ORIGIN = 'https://blog.sumingkai.de5.net';
+const SEARCH_INDEX_RE = /^zh-cn\.search-data(?:\.min\.[a-f0-9]+)?\.json$/;
 
 function readText(filePath: string): string {
     return fs.readFileSync(filePath, 'utf8');
+}
+
+function findSearchIndex(publicDir: string): string | null {
+    if (!fs.existsSync(publicDir)) {
+        return null;
+    }
+    const match = fs
+        .readdirSync(publicDir)
+        .filter((name) => SEARCH_INDEX_RE.test(name))
+        .sort()[0];
+    return match ?? null;
 }
 
 export function verifyBuild(
@@ -21,7 +33,6 @@ export function verifyBuild(
     const origin = siteOrigin.replace(/\/$/, '');
     const requiredFiles = [
         'index.html',
-        'zh-cn.search-data.json',
         'sitemap.xml',
         'index.xml',
         'robots.txt',
@@ -37,7 +48,12 @@ export function verifyBuild(
         }
     }
 
-    if (errors.length === 0) {
+    const searchIndexName = findSearchIndex(publicDir);
+    if (!searchIndexName || fs.statSync(path.join(publicDir, searchIndexName)).size === 0) {
+        errors.push('缺少产物文件：public/zh-cn.search-data[.min.<hash>].json');
+    }
+
+    if (errors.length === 0 && searchIndexName) {
         const indexHtml = readText(path.join(publicDir, 'index.html'));
         if (!indexHtml.includes(origin)) {
             errors.push(`首页未包含站点地址 ${origin}，请检查 hugo.toml 的 baseURL`);
@@ -47,18 +63,18 @@ export function verifyBuild(
         }
 
         try {
-            const searchIndex = JSON.parse(readText(path.join(publicDir, 'zh-cn.search-data.json')));
+            const searchIndex = JSON.parse(readText(path.join(publicDir, searchIndexName)));
             if (
                 !searchIndex ||
                 typeof searchIndex !== 'object' ||
                 Array.isArray(searchIndex) ||
                 Object.keys(searchIndex).length === 0
             ) {
-                errors.push('public/zh-cn.search-data.json 为空，搜索索引未生成');
+                errors.push(`public/${searchIndexName} 为空，搜索索引未生成`);
             }
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            errors.push(`public/zh-cn.search-data.json 不是合法 JSON：${message}`);
+            errors.push(`public/${searchIndexName} 不是合法 JSON：${message}`);
         }
 
         if (!readText(path.join(publicDir, 'sitemap.xml')).includes('<urlset')) {
