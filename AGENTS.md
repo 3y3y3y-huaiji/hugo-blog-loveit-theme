@@ -1,6 +1,6 @@
 # 个人博客 AI 原生仓库开发与维护宪章（AGENTS.md）
 
-本文件是本仓库所有人工协作与 AI Agent 的**单一事实来源（SSOT）**，严格控制在 200 行以内。脚本细节见 [scripts/AGENTS.md](scripts/AGENTS.md)，文档索引见 [docs/README.md](docs/README.md)，工作流地图见 [docs/CI.md](docs/CI.md)，不可回退决策见 [docs/DECISIONS.md](docs/DECISIONS.md)。
+本文件是本仓库所有人工协作与 AI Agent 的**单一事实来源（SSOT）**，严格控制在 200 行以内。文档索引见 [docs/README.md](docs/README.md)，工作流地图见 [docs/CI.md](docs/CI.md)，不可回退决策见 [docs/DECISIONS.md](docs/DECISIONS.md)。
 
 ## 1. 项目基线
 
@@ -20,7 +20,7 @@
 
 ## 3. 治理门禁与防篡改红线
 
-- **防篡改门禁（`scripts/check-anti-tamper.ts`）**：修改 `.github/workflows/**`、`AGENTS.md`、`.agents/AGENTS.md`、`scripts/AGENTS.md`、`eslint.config.js`、`tsconfig*.json`、`playwright.config.ts`、`scripts/verify-*.ts`、`scripts/check-*.ts`、`scripts/sync-issue-checklist.ts` 时，PR 必须持有 `allow-gate-edit` 标签；`*.test.ts` 单测始终放行。
+- **防篡改门禁（`scripts/check-anti-tamper.ts`）**：修改 `.github/workflows/**`、`AGENTS.md`、`eslint.config.js`、`tsconfig*.json`、`playwright.config.ts`、`scripts/verify-*.ts`、`scripts/check-*.ts`、`scripts/sync-issue-checklist.ts` 时，PR 必须持有 `allow-gate-edit` 标签；`*.test.ts` 单测始终放行。
 - **PR 描述门禁（`scripts/check-pr-body.ts`）**：禁止空描述、空 `## 变更摘要` 或残留模板占位符。
 - **零信任 Agent 防护（`scripts/check-agent-guard.ts`）**：扫描 PR 新增 diff 与描述中的疑似凭证泄漏；带有 `external-request` 标签的 PR 无条件锁死受保护门禁路径（即使存在 `allow-gate-edit`）。
 - **外部提及分级（`.github/workflows/agent-mention-guard.yml`）**：提及 `@androidpoeple-agent-bot` 时按 `author_association` 自动加 `agent-queue` + `maintainer-request` / `external-request` 标签。
@@ -28,30 +28,36 @@
 
 ## 4. 内容与写作契约
 
-- **正式文章**：`content/posts/<kebab-case-title>.md`，支持构建期 KaTeX（`$ ... $` 与 `$$ ... $$`），严禁写入 RSS 热点水文；需通过 `pnpm run verify:content` 校验 front matter 与标题唯一性。
+- **正式文章**：`content/posts/<kebab-case-title>.md`，支持构建期 KaTeX（`$ ... $` 与 `$$ ... $$`），严禁写入 RSS 热点水文；需通过 `pnpm run verify:content` 校验 front matter 结构、必需字段（`title`、`date`、`draft`）、非空正文与标题唯一性。
 - **Blog Tavern 人味写作**：协同写稿或润色时统一使用 `blog-tavern` 工作流并遵循 `prompts/blog-voice.md`；以具体的切入点或真实张力开篇，用真实的观察与证据支撑观点，保持站长自然的口语节奏与底层视角。
-- **多平台分发**：可通过 `pnpm run publish:build` 与 `pnpm run publish:wechat` 将博文编译分发至微信公众号与知乎，详情见 [docs/multi-platform-publish.md](docs/multi-platform-publish.md)。
 
-## 5. 本地、沙箱与 CI 质量命令
+## 5. `scripts/` 编译、安全与测试规范
+
+- 所有脚本使用 TypeScript（`tsconfig.scripts.json`，`strict: true`，`module: Node16`），通过 `pnpm run build:scripts` 编译至 `dist/*.js` 后由 Node 26 执行；内部相对导入必须写 `.js` 扩展名（如 `import { ROOT } from './root.js';`）。
+- 优先使用 Node 内置模块（`node:fs`、`node:path`、`node:child_process`、`node:test`、`node:assert/strict`、全局 `fetch`），**治理与校验脚本严禁引入外部 npm 依赖**。
+- 严禁使用 `execSync` / `exec` 拼接不可信字符串；执行子进程一律使用 `execFileSync` 并传入参数数组。
+- 处理 HTTP 或文件系统路径时必须做根目录规范化与前缀边界校验，避免 Path Traversal 告警。
+- 严禁硬编码真实密钥或疑似真实格式的 token；单测中的模拟 token 必须通过字符串拼接构造，避免触发 Secret Scanning 或 `check-agent-guard` 自检误报。
+- 每个门禁、解析器或纯逻辑模块（`verify-*.ts`、`check-*.ts`、`sync-*.ts`）都必须配套同级 `*.test.ts` 并在 `package.json` 的 `test` 脚本中注册。
+
+## 6. 本地、沙箱与 CI 质量命令
 
 ```bash
 pnpm run check            # format:check + lint + typecheck + test + verify:content + verify:docs
 pnpm run check:full       # check + build + verify:build（改主题/布局/Hugo 配置必跑）
 pnpm run e2e              # Playwright 浏览器 E2E（改导航/搜索/主题/移动端/404 必跑）
 pnpm run audit            # 生产依赖高危漏洞审计（内置 npmjs registry）
-pnpm run smoke            # 线上冒烟巡检
 ```
 
 - **沙箱纪律**：Playwright E2E 在 GitHub Actions CI 中执行，**云端沙箱内不要启动本地无头 Chromium**。
-- 新增纯函数、解析器、门禁规则必须同步补齐 `node:test` 单元测试。
 - TypeScript 固定 `~6.0.3`（`typescript-eslint` 暂不支持 TS 7，勿盲升）。
 
-## 6. 文档不变量同步矩阵（`verify:docs` 强制）
+## 7. 文档不变量同步矩阵（`verify:docs` 强制）
 
 | 改动内容 | 必须同步更新 |
 | --- | --- |
 | 新增或删除 `.github/workflows/*.yml` | `docs/CI.md` 工作流清单 |
-| 修改 `.ci-node-version` / `.node-version` / `.hugo-version` | `docs/CI.md` 版本基线表 |
-| 新增或删除 `docs/*.md` | `docs/README.md` 文档索引，且非历史文档顶部必须含三项 AI 定位头 |
+| 修改 `.ci-node-version` / `.hugo-version` | `docs/CI.md` 版本基线表 |
+| 新增或删除 `docs/*.md` | `docs/README.md` 文档索引 |
 | 修改 `package.json` 脚本名或文档内 `pnpm run` 命令 | 所有活文档中的命令引用 |
 | 变更核心架构或替换底层方案 | 先在 `docs/DECISIONS.md` 追加 ADR，再改实现 |

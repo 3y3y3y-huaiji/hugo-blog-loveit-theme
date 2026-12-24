@@ -48,7 +48,7 @@ jobs:
                   cache: 'pnpm'
 
             - name: Install Dependencies
-              run: pnpm install --frozen-lockfile
+              run: pnpm install --frozen-lockfile --ignore-scripts
 
             - name: Anti-Tamper Gate
               env:
@@ -70,25 +70,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         steps:
-            - name: Print Host Parameters
-              run: |
-                  {
-                    echo "### Runner host info"
-                    echo '```'
-                    date -u
-                    uname -a
-                    echo
-                    echo "CPU cores: $(nproc)"
-                    lscpu | sed -n '1,24p'
-                    echo
-                    free -h
-                    echo
-                    df -h /
-                    echo
-                    cat /etc/os-release
-                    echo '```'
-                  } | tee -a "$GITHUB_STEP_SUMMARY"
-
             - name: Checkout Repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -107,7 +88,7 @@ jobs:
                   cache: 'pnpm'
 
             - name: Install Dependencies
-              run: pnpm install --frozen-lockfile
+              run: pnpm install --frozen-lockfile --ignore-scripts
 
             - name: Prettier
               run: pnpm run format:check
@@ -126,25 +107,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         steps:
-            - name: Print Host Parameters
-              run: |
-                  {
-                    echo "### Runner host info"
-                    echo '```'
-                    date -u
-                    uname -a
-                    echo
-                    echo "CPU cores: $(nproc)"
-                    lscpu | sed -n '1,24p'
-                    echo
-                    free -h
-                    echo
-                    df -h /
-                    echo
-                    cat /etc/os-release
-                    echo '```'
-                  } | tee -a "$GITHUB_STEP_SUMMARY"
-
             - name: Checkout Repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -163,7 +125,7 @@ jobs:
                   cache: 'pnpm'
 
             - name: Install Dependencies
-              run: pnpm install --frozen-lockfile
+              run: pnpm install --frozen-lockfile --ignore-scripts
 
             - name: Build Scripts
               run: pnpm run build:scripts
@@ -179,25 +141,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
-            - name: Print Host Parameters
-              run: |
-                  {
-                    echo "### Runner host info"
-                    echo '```'
-                    date -u
-                    uname -a
-                    echo
-                    echo "CPU cores: $(nproc)"
-                    lscpu | sed -n '1,24p'
-                    echo
-                    free -h
-                    echo
-                    df -h /
-                    echo
-                    cat /etc/os-release
-                    echo '```'
-                  } | tee -a "$GITHUB_STEP_SUMMARY"
-
             - name: Checkout Repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -216,7 +159,7 @@ jobs:
                   cache: 'pnpm'
 
             - name: Install Dependencies
-              run: pnpm install --frozen-lockfile
+              run: pnpm install --frozen-lockfile --ignore-scripts
 
             - name: Build Scripts
               run: pnpm run build:scripts
@@ -248,25 +191,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         steps:
-            - name: Print Host Parameters
-              run: |
-                  {
-                    echo "### Runner host info"
-                    echo '```'
-                    date -u
-                    uname -a
-                    echo
-                    echo "CPU cores: $(nproc)"
-                    lscpu | sed -n '1,24p'
-                    echo
-                    free -h
-                    echo
-                    df -h /
-                    echo
-                    cat /etc/os-release
-                    echo '```'
-                  } | tee -a "$GITHUB_STEP_SUMMARY"
-
             - name: Checkout Repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -287,25 +211,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         steps:
-            - name: Print Host Parameters
-              run: |
-                  {
-                    echo "### Runner host info"
-                    echo '```'
-                    date -u
-                    uname -a
-                    echo
-                    echo "CPU cores: $(nproc)"
-                    lscpu | sed -n '1,24p'
-                    echo
-                    free -h
-                    echo
-                    df -h /
-                    echo
-                    cat /etc/os-release
-                    echo '```'
-                  } | tee -a "$GITHUB_STEP_SUMMARY"
-
             - name: Checkout Repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
@@ -333,25 +238,6 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 20
         steps:
-            - name: Print Host Parameters
-              run: |
-                  {
-                    echo "### Runner host info"
-                    echo '```'
-                    date -u
-                    uname -a
-                    echo
-                    echo "CPU cores: $(nproc)"
-                    lscpu | sed -n '1,24p'
-                    echo
-                    free -h
-                    echo
-                    df -h /
-                    echo
-                    cat /etc/os-release
-                    echo '```'
-                  } | tee -a "$GITHUB_STEP_SUMMARY"
-
             - name: Checkout Repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
