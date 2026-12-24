@@ -54,7 +54,7 @@
         "eslint": "^10.17.0",
         "prettier": "^3.10.3",
         "typescript": "~6.0.3",
-        "typescript-eslint": "^8.75.0"
+        "typescript-eslint": "^8.77.0"
     },
     "dependencies": {
         "dotenv": "^18.0.10"
