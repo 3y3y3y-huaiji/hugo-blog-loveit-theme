@@ -1,0 +1,128 @@
+name: PR Auto-Merge Gate
+
+on:
+    pull_request:
+        types: [opened, reopened, ready_for_review, labeled, unlabeled, synchronize]
+
+permissions: {}
+
+concurrency:
+    group: pr-auto-merge-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    auto-merge:
+        name: Enable Auto-Merge
+        if: >-
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            !github.event.pull_request.draft
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: write
+            pull-requests: write
+        steps:
+            - name: Evaluate & Enable Squash Auto-Merge
+              uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+              with:
+                  script: |
+                      const { owner, repo } = context.repo;
+                      const pullNumber = context.payload.pull_request.number;
+
+                      const { data: pr } = await github.rest.pulls.get({
+                        owner,
+                        repo,
+                        pull_number: pullNumber,
+                      });
+
+                      if (pr.draft) {
+                        core.info(`PR #${pullNumber} is a draft; skipping.`);
+                        return;
+                      }
+
+                      if (!pr.head.repo || pr.head.repo.full_name !== `${owner}/${repo}`) {
+                        core.info(`PR #${pullNumber} is from a fork; skipping.`);
+                        return;
+                      }
+
+                      const labels = new Set((pr.labels || []).map((label) => label.name));
+                      if (labels.has('do-not-merge') || labels.has('external-request')) {
+                        core.info(`PR #${pullNumber} has blocking label (do-not-merge / external-request); skipping.`);
+                        return;
+                      }
+
+                      const allowedAuthors = new Set([
+                        'dependabot[bot]',
+                        '3y3y3y-huaiji',
+                        'androidpoeple-agent-bot',
+                        'androidpoeple-research-bot',
+                      ]);
+                      const authorLogin = pr.user?.login ?? '';
+                      if (!allowedAuthors.has(authorLogin)) {
+                        core.info(`PR #${pullNumber} author '${authorLogin}' is not in allowlist; skipping.`);
+                        return;
+                      }
+
+                      const files = await github.paginate(github.rest.pulls.listFiles, {
+                        owner,
+                        repo,
+                        pull_number: pullNumber,
+                        per_page: 100,
+                      });
+
+                      const isProtectedGatePath = (filename) => {
+                        if (/\.test\.[^/]+$/.test(filename)) return false;
+                        return (
+                          filename.startsWith('.github/workflows/') ||
+                          filename === 'AGENTS.md' ||
+                          filename === '.agents/AGENTS.md' ||
+                          filename === 'scripts/AGENTS.md' ||
+                          filename === 'eslint.config.js' ||
+                          /^tsconfig[^/]*\.json$/.test(filename) ||
+                          filename === 'playwright.config.ts' ||
+                          /^scripts\/verify-[^/]+\.ts$/.test(filename) ||
+                          /^scripts\/check-[^/]+\.ts$/.test(filename) ||
+                          filename === 'scripts/sync-issue-checklist.ts'
+                        );
+                      };
+
+                      const touchedProtected = files
+                        .map((file) => file.filename)
+                        .filter(isProtectedGatePath);
+
+                      if (touchedProtected.length > 0 && !labels.has('allow-gate-edit')) {
+                        core.info(
+                          `PR #${pullNumber} touches protected gate path(s) (${touchedProtected.join(', ')}) without 'allow-gate-edit' label; skipping auto-merge.`
+                        );
+                        return;
+                      }
+
+                      try {
+                        await github.graphql(
+                          `
+                            mutation EnableAutoMerge($pullRequestId: ID!) {
+                              enablePullRequestAutoMerge(
+                                input: { pullRequestId: $pullRequestId, mergeMethod: SQUASH }
+                              ) {
+                                pullRequest {
+                                  number
+                                  autoMergeRequest {
+                                    mergeMethod
+                                  }
+                                }
+                              }
+                            }
+                          `,
+                          { pullRequestId: pr.node_id }
+                        );
+                        core.info(`Enabled SQUASH auto-merge for PR #${pullNumber}.`);
+                      } catch (err) {
+                        const message = String(err?.message ?? err);
+                        if (
+                          /already enabled|clean status|not allowed to enable auto-merge/i.test(message)
+                        ) {
+                          core.info(`PR #${pullNumber} auto-merge skipped (benign state): ${message}`);
+                          return;
+                        }
+                        throw err;
+                      }

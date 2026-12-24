@@ -1,5 +1,5 @@
 {
-    "name": "hugo-blog-loveit-theme",
+    "name": "3y3y3y-huaiji.github.io",
     "version": "1.0.0",
     "description": "安卓人的个人博客，基于 Hugo 与 Hextra 构建，通过 GitHub Actions 部署至 Cloudflare Pages。",
     "packageManager": "pnpm@11.22.0",
@@ -38,7 +38,7 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme.git"
+        "url": "git+https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io.git"
     },
     "keywords": [
         "hugo",

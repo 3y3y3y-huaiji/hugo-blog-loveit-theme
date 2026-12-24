@@ -1,0 +1,123 @@
+name: PR Domino Refresh
+
+on:
+    push:
+        branches: [main]
+    schedule:
+        - cron: '*/30 * * * *'
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: pr-domino-refresh
+    cancel-in-progress: false
+
+jobs:
+    refresh:
+        name: Refresh Behind PR Branches
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: write
+            pull-requests: write
+        steps:
+            - name: Refresh Up to 2 Behind Same-Repo PRs
+              uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+              with:
+                  script: |
+                      const { owner, repo } = context.repo;
+                      const fullRepo = `${owner}/${repo}`;
+
+                      const result = await github.graphql(
+                        `
+                          query OpenPRs($owner: String!, $repo: String!) {
+                            repository(owner: $owner, name: $repo) {
+                              pullRequests(states: [OPEN], first: 50, orderBy: { field: UPDATED_AT, direction: ASC }) {
+                                nodes {
+                                  number
+                                  isDraft
+                                  mergeStateStatus
+                                  updatedAt
+                                  headRefOid
+                                  headRepository {
+                                    nameWithOwner
+                                  }
+                                  labels(first: 20) {
+                                    nodes {
+                                      name
+                                    }
+                                  }
+                                  files(first: 20) {
+                                    nodes {
+                                      path
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        `,
+                        { owner, repo }
+                      );
+
+                      const nodes = result?.repository?.pullRequests?.nodes ?? [];
+                      const nowMs = Date.now();
+                      const twoHoursMs = 2 * 60 * 60 * 1000;
+
+                      const isGateHeavy = (pr) => {
+                        const paths = (pr.files?.nodes ?? []).map((f) => f.path);
+                        return paths.some(
+                          (p) =>
+                            p.startsWith('.github/workflows/') ||
+                            p.startsWith('scripts/check-') ||
+                            p.startsWith('scripts/verify-')
+                        );
+                      };
+
+                      const candidates = nodes
+                        .filter((pr) => {
+                          if (pr.isDraft) return false;
+                          if (pr.headRepository?.nameWithOwner !== fullRepo) return false;
+                          if (pr.mergeStateStatus !== 'BEHIND') return false;
+                          const labels = new Set((pr.labels?.nodes ?? []).map((l) => l.name));
+                          if (labels.has('do-not-merge') || labels.has('external-request')) return false;
+                          return true;
+                        })
+                        .sort((a, b) => {
+                          const aTime = Date.parse(a.updatedAt);
+                          const bTime = Date.parse(b.updatedAt);
+                          const aStarving = nowMs - aTime > twoHoursMs ? 0 : 1;
+                          const bStarving = nowMs - bTime > twoHoursMs ? 0 : 1;
+                          if (aStarving !== bStarving) return aStarving - bStarving;
+
+                          const aTier = isGateHeavy(a) ? 1 : 0;
+                          const bTier = isGateHeavy(b) ? 1 : 0;
+                          if (aTier !== bTier) return aTier - bTier;
+
+                          return aTime - bTime;
+                        })
+                        .slice(0, 2);
+
+                      if (candidates.length === 0) {
+                        core.info('No eligible BEHIND same-repo PRs to refresh.');
+                        return;
+                      }
+
+                      for (const pr of candidates) {
+                        try {
+                          await github.rest.pulls.updateBranch({
+                            owner,
+                            repo,
+                            pull_number: pr.number,
+                            expected_head_sha: pr.headRefOid,
+                          });
+                          core.info(`Updated branch for PR #${pr.number} (head ${pr.headRefOid.slice(0, 7)}).`);
+                        } catch (err) {
+                          if (err?.status === 422) {
+                            core.info(`PR #${pr.number} returned 422 (race condition / head moved); ignoring.`);
+                            continue;
+                          }
+                          throw err;
+                        }
+                      }
