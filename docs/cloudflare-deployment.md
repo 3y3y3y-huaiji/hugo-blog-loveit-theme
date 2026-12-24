@@ -1,25 +1,23 @@
-**何时读我**：配置 Pages 构建、绑定域名、调整响应头缓存或排查线上构建失败时读。
-**单一事实来源**：构建命令与输出目录以 Pages 项目设置为准；`baseURL` 只认 `hugo.toml`；版本只认 `.node-version` / `.hugo-version`。
-**维护边界**：本页只管 Cloudflare Pages；GitHub Actions 工作流见 [CI 地图](CI.md)，本地构建见 [开发与运维手册](development-guide.md)。
-
 # ☁️ Cloudflare Pages 部署指南
 
-本站已断开 Cloudflare Pages 原生 Git 集成，统一通过 GitHub Actions 工作流 `.github/workflows/deploy-pages.yml`（`wrangler pages deploy`）在合并到 `main` 后自动构建并发布；日常巡检、统计报表与回滚通过 `.github/workflows/cloudflare-ops.yml` 执行。两者共用仓库 Secrets 中的受限 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`。
+**单一事实来源**：构建命令、输出目录与部署参数均以 `.github/workflows/deploy-pages.yml` 为准；`baseURL` 只认 `hugo.toml`；版本只认 `.ci-node-version` / `.hugo-version`。GitHub Actions 工作流见 [CI 地图](CI.md)，本地构建见 [开发与运维手册](development-guide.md)。
+
+本站已断开 Cloudflare Pages 原生 Git 集成，统一通过 GitHub Actions 工作流 `.github/workflows/deploy-pages.yml`（`wrangler pages deploy`）在合并到 `main` 后自动构建并发布；使用仓库 Secrets 中的受限 `CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`。
 
 ---
 
 ## 1. 构建配置
 
 | 配置项 | 值 |
-|--------|-----|
+| --- | --- |
 | Production branch | `main` |
 | Build command | `hugo --gc --minify` |
 | Build output directory | `public` |
 | Root directory | 仓库根目录 |
 | `HUGO_VERSION` | 由仓内 `.hugo-version` 锁定为 `0.172.0` |
-| `NODE_VERSION` | 保留 `.node-version`（`24`）；CI 与部署使用 `.ci-node-version`（`26.13.1`） |
+| `NODE_VERSION` | 由仓内 `.ci-node-version` 锁定为 `26.13.1` |
 
-站点构建与部署已完全迁移至 GitHub Actions（`.github/workflows/deploy-pages.yml`），Hugo 版本由仓内 `.hugo-version` 单一事实来源控制，Cloudflare Pages 后台不再运行构建命令。
+站点构建与部署已完全迁移至 GitHub Actions（`.github/workflows/deploy-pages.yml`），Hugo 与 Node 版本均由仓内单一事实来源文件控制，Cloudflare Pages 后台不再运行构建命令。
 
 ---
 

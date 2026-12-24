@@ -15,7 +15,7 @@
         "typecheck": "pnpm run typecheck:scripts && pnpm run typecheck:e2e",
         "format": "prettier --write \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
         "format:check": "prettier --check \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
-        "test": "pnpm run build:scripts && node --test dist/verify-content.test.js dist/verify-build.test.js dist/verify-docs.test.js dist/check-anti-tamper.test.js dist/check-pr-body.test.js dist/check-agent-guard.test.js dist/sync-issue-checklist.test.js dist/publish/publish.test.js dist/smoke.test.js dist/serve-public.test.js dist/cf-ops.test.js",
+        "test": "pnpm run build:scripts && node --test dist/verify-content.test.js dist/verify-build.test.js dist/verify-docs.test.js dist/check-anti-tamper.test.js dist/check-pr-body.test.js dist/check-agent-guard.test.js dist/sync-issue-checklist.test.js dist/serve-public.test.js",
         "verify:content": "pnpm run build:scripts && node dist/verify-content.js",
         "verify:build": "pnpm run build:scripts && node dist/verify-build.js",
         "verify:docs": "pnpm run build:scripts && node dist/verify-docs.js",
@@ -23,18 +23,14 @@
         "check:pr-body": "pnpm run build:scripts && node dist/check-pr-body.js",
         "check:agent-guard": "pnpm run build:scripts && node dist/check-agent-guard.js --check-pr",
         "sync:checklist": "pnpm run build:scripts && node dist/sync-issue-checklist.js",
-        "publish:build": "pnpm run build:scripts && node dist/publish/cli.js build",
-        "publish:wechat": "pnpm run build:scripts && node dist/publish/cli.js wechat",
         "audit": "pnpm audit --prod --audit-level high --registry=https://registry.npmjs.org",
-        "smoke": "pnpm run build:scripts && node dist/smoke.js",
         "env:check": "pnpm run build:scripts && node dist/check-env.js",
         "serve:public": "pnpm run build:scripts && node dist/serve-public.js",
         "e2e": "playwright test",
         "e2e:install": "playwright install chromium",
         "build": "hugo --gc --minify",
         "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run verify:content && pnpm run verify:docs",
-        "check:full": "pnpm run check && pnpm run build && pnpm run verify:build",
-        "cf:ops": "pnpm run build:scripts && node dist/cf-ops.js"
+        "check:full": "pnpm run check && pnpm run build && pnpm run verify:build"
     },
     "repository": {
         "type": "git",
@@ -51,14 +47,14 @@
     "license": "Apache-2.0 OR MulanPSL-2.0",
     "type": "commonjs",
     "devDependencies": {
-        "@playwright/test": "^1.65.2",
-        "@types/node": "^26.6.11",
-        "@typescript-eslint/eslint-plugin": "^8.75.0",
-        "@typescript-eslint/parser": "^8.75.0",
-        "eslint": "^10.16.0",
-        "prettier": "^3.10.2",
+        "@playwright/test": "^1.66.1",
+        "@types/node": "^26.6.12",
+        "@typescript-eslint/eslint-plugin": "^8.77.0",
+        "@typescript-eslint/parser": "^8.77.0",
+        "eslint": "^10.17.0",
+        "prettier": "^3.10.3",
         "typescript": "~6.0.3",
-        "typescript-eslint": "^8.75.0"
+        "typescript-eslint": "^8.77.0"
     },
     "dependencies": {
         "dotenv": "^18.0.10"
