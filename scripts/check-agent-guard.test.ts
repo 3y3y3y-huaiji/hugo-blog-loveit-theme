@@ -83,4 +83,21 @@ test('classifyMention 按 author_association 正确分级并忽略机器人', ()
         authorAssociation: 'COLLABORATOR',
     });
     assert.equal(bot.shouldAct, false);
+
+    const researchOwner = classifyMention({
+        text: '@androidpoeple-research-bot 请帮忙复核这条规则',
+        authorLogin: '3y3y3y-huaiji',
+        authorAssociation: 'OWNER',
+    });
+    assert.equal(researchOwner.shouldAct, true);
+    assert.equal(researchOwner.tier, LABEL_MAINTAINER_REQUEST);
+    assert.deepEqual(researchOwner.labelsToAdd, [LABEL_AGENT_QUEUE, LABEL_MAINTAINER_REQUEST]);
+    assert.equal(researchOwner.shouldReply, false);
+
+    const researchBot = classifyMention({
+        text: '@androidpoeple-research-bot self ping',
+        authorLogin: 'androidpoeple-research-bot',
+        authorAssociation: 'COLLABORATOR',
+    });
+    assert.equal(researchBot.shouldAct, false);
 });

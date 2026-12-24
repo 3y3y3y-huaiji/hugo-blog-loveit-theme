@@ -4,7 +4,7 @@
 
 # CI / CD 工作流地图
 
-Actions 按职责拆成九条工作流。PR 治理与质量门禁、Pages 发布、线上巡检、Cloudflare 运维报表、Issue 清单联动、零信任提及分级、已合并分支清理与两条安全扫描互不耦合；所有 Action 均锁定 40 位 Commit SHA 并禁用默认凭据持久化。
+Actions 按职责拆成十一条工作流。PR 治理与质量门禁、Pages 发布、线上巡检、Cloudflare 运维报表、Issue 清单联动、零信任提及分级、多米诺自动合并与分支刷新、已合并分支清理与两条安全扫描互不耦合；所有 Action 均锁定 40 位 Commit SHA 并禁用默认凭据持久化。
 
 ## 工作流一览
 
@@ -14,6 +14,8 @@ Actions 按职责拆成九条工作流。PR 治理与质量门禁、Pages 发布
 | [deploy-pages.yml](../.github/workflows/deploy-pages.yml) | push `main`、手动 | Hugo 0.172.0 构建并通过产物契约后，经 `wrangler pages deploy` 发布到 Cloudflare Pages | 线上站点更新 |
 | [sync-issue-checklist.yml](../.github/workflows/sync-issue-checklist.yml) | push `main` | 解析提交消息中的 `Check:` / `Done:` / `Checklist:` 与 `Refs: #N`，自动勾选对应 GitHub Issue 待办条目并回写短 SHA | 自动更新 Roadmap / TODO Issue |
 | [agent-mention-guard.yml](../.github/workflows/agent-mention-guard.yml) | Issue 创建、评论创建、PR 创建 | 监听 `@androidpoeple-agent-bot` 提及，按 `author_association` 自动打 `agent-queue` + `maintainer-request` / `external-request` 标签 | Issue / PR 标签与外部请求透明提示 |
+| [pr-auto-merge.yml](../.github/workflows/pr-auto-merge.yml) | PR（opened/reopened/ready_for_review/labeled/unlabeled/synchronize） | 零 Zizmor 同仓自动合并门禁：校验白名单作者与受保护路径 `allow-gate-edit` 标签后，开启 SQUASH 自动合并 | 自动合并已就绪同仓 PR |
+| [pr-domino-refresh.yml](../.github/workflows/pr-domino-refresh.yml) | push `main`、每 30 分钟定时、手动 | 多米诺分支刷新：按 Docs/Leaf 优先与防饥饿排序，每轮最多刷新 2 个 `BEHIND` 同仓 PR | 刷新落后 PR 分支 |
 | [pr-cleanup.yml](../.github/workflows/pr-cleanup.yml) | PR 关闭 | PR 合入 `main` 后自动删除同仓已合并分支（保护 `main`、`release/*`、`spike/*`） | 清理已合并远程分支 |
 | [smoke.yml](../.github/workflows/smoke.yml) | 每天 01:00 UTC、手动 | 对线上站点做冒烟巡检，捕捉证书、路由与静态资源回归 | 只读 |
 | [cloudflare-ops.yml](../.github/workflows/cloudflare-ops.yml) | 每周一 01:30 UTC、手动（`inspect`/`analytics`/`rollback`/`retry`） | 间接巡检 Cloudflare Pages 配置与部署、拉取 Web Analytics 统计报表或执行回滚/重试 | 脱敏报表 Artifact（`cloudflare-ops-report`，保留 14 天） |
