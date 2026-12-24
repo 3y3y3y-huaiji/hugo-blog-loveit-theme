@@ -45,18 +45,14 @@ const rows: Array<[string, string]> = [
     ['GitHub CLI', commandVersion('gh --version')],
     ['Hugo', commandVersion('hugo version')],
     ['npm registry', commandVersion('npm config get registry')],
-    ['Babel', packageVersion('@babel/core')],
     ['TypeScript', packageVersion('typescript')],
     ['ESLint', packageVersion('eslint')],
     ['Prettier', packageVersion('prettier')],
     ['typescript-eslint', packageVersion('typescript-eslint')],
-    ['wrangler', packageVersion('wrangler')],
-    ['dotenv', packageVersion('dotenv')],
     [
         'packageManager',
         readText('package.json') === 'MISSING' ? 'MISSING' : JSON.parse(readText('package.json')).packageManager,
     ],
-    ['.node-version', readText('.node-version')],
     ['.ci-node-version', readText('.ci-node-version')],
     ['.hugo-version', readText('.hugo-version')],
 ];
