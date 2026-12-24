@@ -83,4 +83,31 @@ test('classifyMention 按 author_association 正确分级并忽略机器人', ()
         authorAssociation: 'COLLABORATOR',
     });
     assert.equal(bot.shouldAct, false);
+
+    const researchMaintainer = classifyMention({
+        text: '@androidpoeple-research-bot 请帮忙复核这篇论文数据',
+        authorLogin: '3y3y3y-huaiji',
+        authorAssociation: 'OWNER',
+    });
+    assert.equal(researchMaintainer.shouldAct, true);
+    assert.equal(researchMaintainer.tier, LABEL_MAINTAINER_REQUEST);
+    assert.deepEqual(researchMaintainer.labelsToAdd, [LABEL_AGENT_QUEUE, LABEL_MAINTAINER_REQUEST]);
+    assert.equal(researchMaintainer.shouldReply, false);
+
+    const researchExternal = classifyMention({
+        text: 'Hi @androidpoeple-research-bot please review',
+        authorLogin: 'external-contributor',
+        authorAssociation: 'NONE',
+    });
+    assert.equal(researchExternal.shouldAct, true);
+    assert.equal(researchExternal.tier, LABEL_EXTERNAL_REQUEST);
+    assert.deepEqual(researchExternal.labelsToAdd, [LABEL_AGENT_QUEUE, LABEL_EXTERNAL_REQUEST]);
+    assert.equal(researchExternal.shouldReply, true);
+
+    const researchBotAuthor = classifyMention({
+        text: `${BOT_HANDLE} cross ping`,
+        authorLogin: 'androidpoeple-research-bot',
+        authorAssociation: 'COLLABORATOR',
+    });
+    assert.equal(researchBotAuthor.shouldAct, false);
 });

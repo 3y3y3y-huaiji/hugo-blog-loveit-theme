@@ -7,11 +7,13 @@ import { isProtectedGatePath } from './check-anti-tamper.js';
  * 零信任 Agent 防护门禁（Zero-Trust Agent Guard）：
  * 1. `--check-pr`：扫描 PR 新增 diff 行与 PR 描述中的敏感凭证泄漏；
  *    若 PR 带有 `external-request` 标签，则无条件锁死受保护门禁路径（即使存在 `allow-gate-edit`）。
- * 2. `--triage-mention`：当 Issue / PR / 评论提及 `@androidpoeple-agent-bot` 时，
+ * 2. `--triage-mention`：当 Issue / PR / 评论提及 `@androidpoeple-agent-bot` 或 `@androidpoeple-research-bot` 时，
  *    依据 `author_association` 自动分级打标（`maintainer-request` vs `external-request` + `agent-queue`）。
  */
 
 export const BOT_HANDLE = '@androidpoeple-agent-bot';
+export const BOT_HANDLES: readonly string[] = [BOT_HANDLE, '@androidpoeple-research-bot'];
+export const BOT_LOGINS: readonly string[] = ['androidpoeple-agent-bot', 'androidpoeple-research-bot'];
 export const LABEL_AGENT_QUEUE = 'agent-queue';
 export const LABEL_MAINTAINER_REQUEST = 'maintainer-request';
 export const LABEL_EXTERNAL_REQUEST = 'external-request';
@@ -103,12 +105,13 @@ export const classifyMention = (params: {
     const isBot =
         params.authorType === 'Bot' ||
         params.authorLogin.endsWith('[bot]') ||
-        params.authorLogin.toLowerCase() === 'androidpoeple-agent-bot';
+        BOT_LOGINS.includes(params.authorLogin.toLowerCase());
     if (isBot) {
         return { shouldAct: false, tier: null, labelsToAdd: [], shouldReply: false };
     }
 
-    if (!params.text.toLowerCase().includes(BOT_HANDLE.toLowerCase())) {
+    const loweredText = params.text.toLowerCase();
+    if (!BOT_HANDLES.some((handle) => loweredText.includes(handle.toLowerCase()))) {
         return { shouldAct: false, tier: null, labelsToAdd: [], shouldReply: false };
     }
 

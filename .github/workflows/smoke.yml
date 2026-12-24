@@ -8,6 +8,10 @@ on:
                 required: false
                 # 默认打自定义域；被 Cloudflare 机器人规则拦截时改填 workers.dev 地址。
                 default: https://blog.sumingkai.de5.net
+            dr_origin:
+                description: 灾备站点（GitHub Pages，仅手动触发时可选探测）
+                required: false
+                default: https://3y3y3y-huaiji.github.io/hugo-blog-loveit-theme
     schedule:
         # 每天 01:00 UTC 巡检一次，捕捉证书、路由、静态资源的静默回归。
         - cron: '0 1 * * *'
@@ -42,3 +46,9 @@ jobs:
               run: pnpm run smoke
               env:
                   SITE_ORIGIN: ${{ inputs.origin || 'https://blog.sumingkai.de5.net' }}
+            - name: 探测灾备站（GitHub Pages，可选）
+              if: github.event_name == 'workflow_dispatch' && inputs.dr_origin != ''
+              continue-on-error: true
+              run: pnpm run smoke
+              env:
+                  SITE_ORIGIN: ${{ inputs.dr_origin }}

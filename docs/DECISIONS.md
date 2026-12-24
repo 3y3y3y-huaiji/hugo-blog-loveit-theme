@@ -63,3 +63,9 @@
 - **决定**：移除 `weekly-report.yml`、NVIDIA Key 轮换脚本、GitHub 活动采集器与 OpenCode 周报生成链路，改为直接对话协同写作或手工撰写（参考 `prompts/blog-voice.md`）后经 PR 发布。
 - **原因**：定时自动周报依赖外部免费 Key 池与 OpenCode CLI，维护噪音大且产出容易带有模板化人机味；直接对话写作配合 PR 门禁更贴合站长真实表达与不限主题的更新节奏。
 - **禁止回退的方案**：禁止重新引入定时无人值守的外部 LLM 批量自动发文工作流，或绕过 `verify:content` 与 PR 审校直接向 `main` 写入文章。
+
+## ADR-11：Cloudflare Pages 主站 + GitHub Pages 灾备双部署设计 {#adr-11}
+
+- **决定**：保持 `hugo.toml` 的主站 `baseURL` 指向 Cloudflare Pages（`deploy-pages.yml`），同时新增独立的 `deploy-github-pages.yml`，在构建期通过 `actions/configure-pages` 传入的 `base_url` 覆盖部署 GitHub Pages 灾备站点；`smoke.yml` 保留主站默认巡检并在手动触发时支持 `dr_origin` 可选探测。
+- **原因**：主站仍享受 Cloudflare Pages 的自定义域与 CDN 优势，而独立 GitHub Pages 灾备站可在主站故障或令牌失效时提供零额外 Secret 的静态镜像回退，且不会污染主站 `baseURL` 或破坏现有发布链路。
+- **禁止回退的方案**：禁止为了适配 GitHub Pages 子路径而修改 `hugo.toml` 的主站 `baseURL`，或让灾备部署与 Cloudflare Pages 主站共享失败域与 `cancel-in-progress` 并发组。
