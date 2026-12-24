@@ -4,21 +4,23 @@
 
 ## 1. 项目基线
 
+- **仓库**：`3y3y3y-huaiji/3y3y3y-huaiji.github.io`（原名 `hugo-blog-loveit-theme`）。
 - **站长与定位**：安卓人（`3y3y3y-huaiji`）的个人博客，内容不限主题（技术随笔、数学与 AI 研究、社评杂谈、日常折腾等），文章通过直接对话协同写作或手工撰写后走 PR 发布。
-- **线上地址**：`https://blog.sumingkai.de5.net/`（SSOT 仅认 `hugo.toml` 的 `baseURL`）。
+- **线上地址**：Cloudflare Pages `https://blog.sumingkai.de5.net/`（SSOT 仅认 `hugo.toml` 的 `baseURL`）。
 - **技术栈**：Hugo Extended `0.172.0`（`.hugo-version`）+ Vendored Hextra `v0.13.0`（构建期 KaTeX）+ Node `26.13.1`（`.ci-node-version`）+ pnpm `11.22.0` + TypeScript `~6.0.3`。
-- **部署链路**：`.github/workflows/deploy-pages.yml` 在 `main` 推送后构建并部署至 Cloudflare Pages。
+- **部署链路**：`.github/workflows/deploy-pages.yml` 在 `main` 推送后构建并部署至 Cloudflare Pages（唯一部署目标）。
 
-## 2. 零信任 GitOps 与分支纪律
+## 2. 零信任 GitOps 与双助理协作纪律
 
-- **严禁直推 `main`**、**严禁 Bot 自合并 PR**：所有改动必须走 Feature 分支 + Pull Request，等待 CI 全绿并由维护者审阅合并。
+- **严禁直推 `main`**、**严禁 Bot 手动自合并 PR**：所有改动必须走 Feature 分支 + Pull Request，由 CI 多米诺自动合并门禁（`.github/workflows/pr-auto-merge.yml`）在全部 required checks 通过后执行 SQUASH 自动合并，并由 `.github/workflows/pr-domino-refresh.yml` 维护 `BEHIND` 分支刷新。
+- **双助理协作**：`@androidpoeple-agent-bot`（助理 1）与 `@androidpoeple-research-bot`（助理 2）。助理可按常规流程添加普通标签；仅在维护者于对话中明确口头批准后，方可添加 `allow-gate-edit` 标签。
 - **合并自动清理**：PR 合入 `main` 后由 `.github/workflows/pr-cleanup.yml` 自动删除同仓已合并分支（保护 `main`、`release/*`、`spike/*`）。
-- **提交规范（Conventional Commits）**：`<type>(<scope>): <简要描述>`，常用类型 `feat`、`fix`、`docs`、`refactor`、`chore`、`ci`。
+- **提交与 PR 标题规范（Conventional Commits）**：`<type>(<scope>): <简要描述>`，PR 标题使用**单个 scope**（scope 内禁止使用逗号），常用类型 `feat`、`fix`、`docs`、`refactor`、`chore`、`ci`。
 - **QED Todo 清单联动**：本仓库总待办追踪在 GitHub Master Roadmap Issue（如 `#54`）。提交或 PR 描述中写入 `Refs: #54` 与 `Check: <关键词1>, <关键词2>`，合入 `main` 后由 `.github/workflows/sync-issue-checklist.yml` 自动勾选并回写短 SHA。
 
 ## 3. 治理门禁与防篡改红线
 
-- **防篡改门禁（`scripts/check-anti-tamper.ts`）**：修改 `.github/workflows/**`、`AGENTS.md`、`.agents/AGENTS.md`、`scripts/AGENTS.md`、`eslint.config.js`、`tsconfig*.json`、`playwright.config.ts`、`scripts/verify-*.ts`、`scripts/check-*.ts`、`scripts/sync-issue-checklist.ts` 时，PR 必须持有维护者添加的 `allow-gate-edit` 标签；`*.test.ts` 单测始终放行。
+- **防篡改门禁（`scripts/check-anti-tamper.ts`）**：修改 `.github/workflows/**`、`AGENTS.md`、`.agents/AGENTS.md`、`scripts/AGENTS.md`、`eslint.config.js`、`tsconfig*.json`、`playwright.config.ts`、`scripts/verify-*.ts`、`scripts/check-*.ts`、`scripts/sync-issue-checklist.ts` 时，PR 必须持有 `allow-gate-edit` 标签；`*.test.ts` 单测始终放行。
 - **PR 描述门禁（`scripts/check-pr-body.ts`）**：禁止空描述、空 `## 变更摘要` 或残留模板占位符。
 - **零信任 Agent 防护（`scripts/check-agent-guard.ts`）**：扫描 PR 新增 diff 与描述中的疑似凭证泄漏；带有 `external-request` 标签的 PR 无条件锁死受保护门禁路径（即使存在 `allow-gate-edit`）。
 - **外部提及分级（`.github/workflows/agent-mention-guard.yml`）**：提及 `@androidpoeple-agent-bot` 时按 `author_association` 自动加 `agent-queue` + `maintainer-request` / `external-request` 标签。
@@ -27,10 +29,10 @@
 ## 4. 内容与写作契约
 
 - **正式文章**：`content/posts/<kebab-case-title>.md`，支持构建期 KaTeX（`$ ... $` 与 `$$ ... $$`），严禁写入 RSS 热点水文；需通过 `pnpm run verify:content` 校验 front matter 与标题唯一性。
-- **风格约束**：协同写稿或润色时统一参考 `prompts/blog-voice.md`，保持站长自然语感与底层视角，严禁端水腔与常见 AI 套话。
+- **Blog Tavern 人味写作**：协同写稿或润色时统一使用 `blog-tavern` 工作流并遵循 `prompts/blog-voice.md`；以具体的切入点或真实张力开篇，用真实的观察与证据支撑观点，保持站长自然的口语节奏与底层视角。
 - **多平台分发**：可通过 `pnpm run publish:build` 与 `pnpm run publish:wechat` 将博文编译分发至微信公众号与知乎，详情见 [docs/multi-platform-publish.md](docs/multi-platform-publish.md)。
 
-## 5. 本地与 CI 质量命令
+## 5. 本地、沙箱与 CI 质量命令
 
 ```bash
 pnpm run check            # format:check + lint + typecheck + test + verify:content + verify:docs
@@ -40,6 +42,7 @@ pnpm run audit            # 生产依赖高危漏洞审计（内置 npmjs regist
 pnpm run smoke            # 线上冒烟巡检
 ```
 
+- **沙箱纪律**：Playwright E2E 在 GitHub Actions CI 中执行，**云端沙箱内不要启动本地无头 Chromium**。
 - 新增纯函数、解析器、门禁规则必须同步补齐 `node:test` 单元测试。
 - TypeScript 固定 `~6.0.3`（`typescript-eslint` 暂不支持 TS 7，勿盲升）。
 
