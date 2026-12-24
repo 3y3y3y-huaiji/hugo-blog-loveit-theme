@@ -12,7 +12,7 @@ body:
       attributes:
           label: 页面链接
           description: 出问题的页面 URL 或文章标题
-          placeholder: https://hugo-blog-loveit-theme.pages.dev/...
+          placeholder: https://blog.sumingkai.de5.net/...
       validations:
           required: true
     - type: dropdown

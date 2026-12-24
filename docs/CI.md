@@ -1,10 +1,6 @@
-**何时读我**：修改 `.github/workflows/`、调整 PR 门禁、排查 Actions 失败或核对 Secrets 时读。
-**单一事实来源**：工作流实现只认 `.github/workflows/*.yml`；Node 与 Hugo 版本只认 `.ci-node-version`、`.node-version`、`.hugo-version`。
-**维护边界**：本页只做工作流地图与触发矩阵；部署参数见 [Cloudflare Pages 部署](cloudflare-deployment.md)，多平台发布见 [多平台图文联动](multi-platform-publish.md)。新增或删除工作流必须在本页同步登记，`pnpm run verify:docs` 会强制校验。
-
 # CI / CD 工作流地图
 
-Actions 按职责拆成十一条工作流。PR 治理与质量门禁、Pages 发布、线上巡检、Cloudflare 运维报表、Issue 清单联动、零信任提及分级、多米诺自动合并与分支刷新、已合并分支清理与两条安全扫描互不耦合；所有 Action 均锁定 40 位 Commit SHA 并禁用默认凭据持久化。
+Actions 按职责拆成九条工作流：PR 治理与质量门禁、Pages 发布、Issue 清单联动、零信任提及分级、多米诺自动合并与分支刷新、已合并分支清理以及两条安全扫描互不耦合；所有 Action 均锁定 40 位 Commit SHA 并禁用默认凭据持久化。
 
 ## 工作流一览
 
@@ -17,8 +13,6 @@ Actions 按职责拆成十一条工作流。PR 治理与质量门禁、Pages 发
 | [pr-auto-merge.yml](../.github/workflows/pr-auto-merge.yml) | PR（opened/reopened/ready_for_review/labeled/unlabeled/synchronize） | 零 Zizmor 同仓自动合并门禁：校验白名单作者与受保护路径 `allow-gate-edit` 标签后，开启 SQUASH 自动合并 | 自动合并已就绪同仓 PR |
 | [pr-domino-refresh.yml](../.github/workflows/pr-domino-refresh.yml) | push `main`、每 30 分钟定时、手动 | 多米诺分支刷新：按 Docs/Leaf 优先与防饥饿排序，每轮最多刷新 2 个 `BEHIND` 同仓 PR | 刷新落后 PR 分支 |
 | [pr-cleanup.yml](../.github/workflows/pr-cleanup.yml) | PR 关闭 | PR 合入 `main` 后自动删除同仓已合并分支（保护 `main`、`release/*`、`spike/*`） | 清理已合并远程分支 |
-| [smoke.yml](../.github/workflows/smoke.yml) | 每天 01:00 UTC、手动 | 对线上站点做冒烟巡检，捕捉证书、路由与静态资源回归 | 只读 |
-| [cloudflare-ops.yml](../.github/workflows/cloudflare-ops.yml) | 每周一 01:30 UTC、手动（`inspect`/`analytics`/`rollback`/`retry`） | 间接巡检 Cloudflare Pages 配置与部署、拉取 Web Analytics 统计报表或执行回滚/重试 | 脱敏报表 Artifact（`cloudflare-ops-report`，保留 14 天） |
 | [codeql.yml](../.github/workflows/codeql.yml) | PR、push `main`、每周一 03:17 UTC、手动 | `javascript-typescript` SAST 静态安全分析并上传 SARIF | GitHub Security 告警 |
 | [scorecard.yml](../.github/workflows/scorecard.yml) | 分支保护变更、push `main`、每周一 04:23 UTC、手动 | OpenSSF Scorecard 供应链安全评分并上传 SARIF | OpenSSF Scorecard / SARIF |
 
@@ -45,8 +39,7 @@ Actions 按职责拆成十一条工作流。PR 治理与质量门禁、Pages 发
 
 | 组件 | 当前值 | 单一事实来源 |
 | --- | --- | --- |
-| CI Node.js | 26.13.1 | `.ci-node-version` |
-| Cloudflare Pages Node.js | 24 | `.node-version` |
+| CI / 部署 Node.js | 26.13.1 | `.ci-node-version` |
 | Hugo Extended | 0.172.0 | `.hugo-version` |
 | pnpm | 11.22.0 | `package.json` 的 `packageManager` |
 
@@ -56,20 +49,12 @@ Actions 按职责拆成十一条工作流。PR 治理与质量门禁、Pages 发
 
 | 名称 | 用途 |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | 受限自定义 Cloudflare API Token（Pages Edit + Account Analytics Read），用于 `deploy-pages.yml` 与 `cloudflare-ops.yml` |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID，用于 `deploy-pages.yml` 与 `cloudflare-ops.yml` |
-| `SITE_ORIGIN`（变量，可选） | 部署后冒烟目标，默认 `https://blog.sumingkai.de5.net` |
+| `CLOUDFLARE_API_TOKEN` | 受限自定义 Cloudflare API Token（Pages Edit），用于 `deploy-pages.yml` |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID，用于 `deploy-pages.yml` |
 
 ## 常见操作
 
 ```bash
-# 手动巡检线上站点
-gh workflow run smoke.yml -f origin=https://blog.sumingkai.de5.net
-
-# 手动巡检 Cloudflare Pages 或拉取近 7 天统计报表
-gh workflow run cloudflare-ops.yml -f action=inspect
-gh workflow run cloudflare-ops.yml -f action=analytics -f days=7
-
 # 本地先过文档门禁
 pnpm run verify:docs
 ```
@@ -77,5 +62,5 @@ pnpm run verify:docs
 ## 安全扫描
 
 - `codeql.yml` 与 `scorecard.yml` 只读仓库并上传 SARIF，不参与部署。
-- Dependabot 每周一检查 npm 与 GitHub Actions 依赖，更新以 PR 形式提出，仍需通过 `ci.yml`。
+- Dependabot 每周一检查 npm 与 GitHub Actions 依赖（已按 `codeql-action` 等分组避免版本撕裂），更新以 PR 形式提出，仍需通过 `ci.yml`。
 - 分支保护建议把 `ci.yml` 的七个 job 全部设为 required checks（以 GitHub 显示的 job 名为准）；调整 job 名称时同步更新本节。

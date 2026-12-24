@@ -75,8 +75,6 @@ jobs:
                         return (
                           filename.startsWith('.github/workflows/') ||
                           filename === 'AGENTS.md' ||
-                          filename === '.agents/AGENTS.md' ||
-                          filename === 'scripts/AGENTS.md' ||
                           filename === 'eslint.config.js' ||
                           /^tsconfig[^/]*\.json$/.test(filename) ||
                           filename === 'playwright.config.ts' ||
