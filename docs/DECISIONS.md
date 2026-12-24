@@ -28,11 +28,11 @@
 - **原因**：保留人工把关，同时避免为一条自动化链路开放全局 Actions 建 PR 权限；PR 还能触发完整 CI。
 - **禁止回退的方案**：禁止改成 `GITHUB_TOKEN` 直推 `main` 或使用管理员 token 绕过分支保护。
 
-## ADR-05：CI 与 Pages 使用两份 Node 版本文件 {#adr-05}
+## ADR-05：统一收敛 Node 版本至 `.ci-node-version`（原 CI/Pages 双文件已合并） {#adr-05}
 
-- **决定**：CI 读取 `.ci-node-version`（26.13.1），Cloudflare Pages 读取 `.node-version`（24），两者独立维护。
-- **原因**：Pages 构建镜像只支持特定 Node 版本，而 CI 需要较新的 Node 测试能力；合并成一份会让其中一端无法启动。
-- **禁止回退的方案**：禁止把 `.node-version` 改成 Pages 不支持的版本，或删除任一文件后让版本回落到平台默认值。
+- **决定**：已断开 Cloudflare Pages 原生 Git 集成并删除未使用的 `.node-version`，CI 与 `deploy-pages.yml` 统一读取 `.ci-node-version`（26.13.1）。
+- **原因**：所有构建与部署均在 GitHub Actions 执行，不再需要维护两份 Node 版本文件。
+- **禁止回退的方案**：禁止在未恢复 Pages Git 集成的情况下重新引入互相冲突的 Node 版本文件。
 
 ## ADR-06：历史归档清理与严格内容契约 {#adr-06}
 
@@ -42,7 +42,7 @@
 
 ## ADR-07：文档漂移由 verify:docs 硬门禁拦截 {#adr-07}
 
-- **决定**：`scripts/verify-docs.ts` 校验相对链接、`pnpm run` 幽灵命令、`.github/workflows/` 与 `docs/CI.md` 的工作流登记、版本文件同步、`docs/README.md` 索引覆盖与 `AGENTS.md` / `scripts/AGENTS.md` 行数上限，并接入 `pnpm run check` 与 CI。
+- **决定**：`scripts/verify-docs.ts` 校验相对链接、`pnpm run` 幽灵命令、`.github/workflows/` 与 `docs/CI.md` 的工作流登记、版本文件同步、`docs/README.md` 索引覆盖与 `AGENTS.md` 行数上限，并接入 `pnpm run check` 与 CI。
 - **原因**：文档分散在 README、`docs/` 与 AGENTS 后，靠人工同步必然漂移；把索引、版本和工作流清单变成可执行约束，才能长期保持一致。
 - **禁止回退的方案**：禁止通过删检查、扩大忽略名单或降低上限来让门禁变绿；新增文档或工作流时补文档，而不是绕开校验。
 

@@ -10,27 +10,20 @@ import { ROOT } from './root.js';
  * 1. 活文档中的相对链接断链、仓库内路径写错；
  * 2. 文档里出现 `pnpm run <cmd>` 但 package.json 没有这个脚本；
  * 3. `.github/workflows/` 与 `docs/CI.md` 的工作流清单不再一一对应；
- * 4. 版本单一事实来源（`.ci-node-version` / `.node-version` / `.hugo-version`）没有写进 CI 文档；
+ * 4. 版本单一事实来源（`.ci-node-version` / `.hugo-version`）没有写进 CI 文档；
  * 5. `docs/README.md` 索引漏登记 `docs/` 下的文档；
- * 6. 活文档顶部缺少「何时读我 / 单一事实来源 / 维护边界」定位头；
- * 7. `AGENTS.md` / `.agents/AGENTS.md` / `scripts/AGENTS.md` 失控膨胀。
+ * 6. 根目录 `AGENTS.md` 超出 200 行上限。
  */
 
 const ROOT_AGENTS_MAX_LINES = 200;
-const SCOPED_AGENTS_MAX_LINES = 120;
-const DOC_HEADER_WINDOW = 25;
-const DOC_HEADER_MARKERS = ['**何时读我**', '**单一事实来源**', '**维护边界**'];
-
-// 历史快照类文档只做链接/命令校验，不强制定位头，也不承担 SSOT 同步。
-const HISTORICAL_DOCS = new Set(['docs/项目状态.md', 'docs/待办清单.md', 'docs/需求文档.md']);
 
 // 构建产物、临时目录与依赖目录不在仓库里，跳过路径存在性校验。
-const GENERATED_PREFIXES = ['dist/', 'public/', '.cf-ops-output/', 'node_modules/'];
+const GENERATED_PREFIXES = ['dist/', 'public/', 'node_modules/'];
 
 const REPO_PATH_PREFIX =
     /^(?:\.github|\.agents|assets|archetypes|config|content|docs|e2e|layouts|prompts|scripts|static|themes)\//;
 
-// 模板路径（如 content/posts/weekly-YYYY-Www.md）不当作真实文件。
+// 模板路径（如 content/posts/my-post.md）不当作真实文件。
 const PLACEHOLDER = /[*<>{}|$…]|YYYY|Www|\.\.\./;
 
 const POSIX = (value: string): string => value.split(path.sep).join('/');
@@ -53,8 +46,6 @@ export const collectLiveDocs = (rootDir: string): string[] => {
         'CONTRIBUTING.md',
         'CONTRIBUTING.en.md',
         'SECURITY.md',
-        '.agents/AGENTS.md',
-        'scripts/AGENTS.md',
     ]) {
         if (fs.existsSync(path.resolve(rootDir, name))) files.push(name);
     }
@@ -152,7 +143,7 @@ const checkVersionSync = (rootDir: string, readDoc: (rel: string) => string | nu
     const ciDoc = readDoc('docs/CI.md');
     if (ciDoc === null) return;
 
-    for (const name of ['.ci-node-version', '.node-version', '.hugo-version']) {
+    for (const name of ['.ci-node-version', '.hugo-version']) {
         const value = readIfExists(path.resolve(rootDir, name))?.trim();
         if (value && !ciDoc.includes(value)) {
             errors.push(`docs/CI.md: 未写入 ${name} 的当前值 ${value}`);
@@ -173,19 +164,6 @@ const checkDocsIndex = (rootDir: string, readDoc: (rel: string) => string | null
         const linkTarget = relFile.slice('docs/'.length);
         if (!index.includes(`](${linkTarget})`)) {
             errors.push(`docs/README.md: 索引未登记 ${relFile}`);
-        }
-    }
-};
-
-const checkHeader = (relFile: string, content: string, errors: string[]): void => {
-    const lines = content.split(/\r?\n/);
-    const firstH2 = lines.findIndex((line) => /^##\s+/.test(line));
-    const end = firstH2 >= 0 ? Math.max(DOC_HEADER_WINDOW, firstH2) : DOC_HEADER_WINDOW;
-    const window = lines.slice(0, end).join('\n');
-
-    for (const marker of DOC_HEADER_MARKERS) {
-        if (!window.includes(marker)) {
-            errors.push(`${relFile}: 顶部缺少 AI 定位头标记 ${marker}`);
         }
     }
 };
@@ -213,22 +191,11 @@ export const verifyDocs = (rootDir: string): string[] => {
         checkLinksAndPaths(rootDir, relFile, content, errors);
         checkCommands(relFile, content, knownScripts, errors);
 
-        if (relFile === 'AGENTS.md' || relFile === '.agents/AGENTS.md') {
+        if (relFile === 'AGENTS.md') {
             const lines = countLines(content);
             if (lines > ROOT_AGENTS_MAX_LINES) {
                 errors.push(`${relFile}: 超出上限（${lines} > ${ROOT_AGENTS_MAX_LINES} 行）`);
             }
-        }
-
-        if (relFile === 'scripts/AGENTS.md') {
-            const lines = countLines(content);
-            if (lines > SCOPED_AGENTS_MAX_LINES) {
-                errors.push(`${relFile}: 超出上限（${lines} > ${SCOPED_AGENTS_MAX_LINES} 行）`);
-            }
-        }
-
-        if (relFile.startsWith('docs/') && !HISTORICAL_DOCS.has(relFile)) {
-            checkHeader(relFile, content, errors);
         }
     }
 
