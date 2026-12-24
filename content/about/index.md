@@ -35,5 +35,5 @@ keywords = ["安卓人", "个人博客", "Lean 4", "系统工程", "编译器", 
 ## 联系方式
 
 - GitHub：[3y3y3y-huaiji](https://github.com/3y3y3y-huaiji)
-- 博客仓库：[hugo-blog-loveit-theme](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme)
+- 博客仓库：[3y3y3y-huaiji.github.io](https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io)
 - 邮箱：`sumingkai1@outlook.com`

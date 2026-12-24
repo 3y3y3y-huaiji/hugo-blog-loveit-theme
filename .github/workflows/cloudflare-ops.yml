@@ -14,7 +14,7 @@ on:
                     - rollback
                     - retry
             project:
-                description: Cloudflare Pages 项目名（留空自动匹配 hugo-blog-loveit-theme）
+                description: Cloudflare Pages 项目名（留空自动匹配 sumingkai-blog）
                 required: false
                 type: string
                 default: ''

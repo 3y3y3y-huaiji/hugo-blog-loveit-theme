@@ -203,7 +203,7 @@ const pickProject = (projects: CfPagesProject[], requested?: string): CfPagesPro
     if (requested) {
         return projects.find((p) => p.name === requested);
     }
-    return projects.find((p) => p.name === 'hugo-blog-loveit-theme') ?? projects[0];
+    return projects.find((p) => p.name === 'sumingkai-blog') ?? projects[0];
 };
 
 const formatDeploymentRow = (dep: CfPagesDeployment): string => {
@@ -529,7 +529,7 @@ export const runCfOps = async (config: CfOpsConfig, fetchImpl: typeof fetch = fe
         throw new Error(`${config.action} 操作必须提供 CF_DEPLOYMENT_ID`);
     }
     const deploymentId = validateSafeId('CF_DEPLOYMENT_ID', config.deploymentId);
-    const projectName = requestedProject ?? 'hugo-blog-loveit-theme';
+    const projectName = requestedProject ?? 'sumingkai-blog';
 
     const deployment = await cfFetchJson<CfPagesDeployment>(
         fetchImpl,

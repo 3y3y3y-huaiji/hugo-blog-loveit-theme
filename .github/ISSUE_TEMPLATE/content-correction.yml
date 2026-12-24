@@ -7,7 +7,7 @@ body:
       id: article
       attributes:
           label: 文章链接或标题
-          placeholder: https://hugo-blog-loveit-theme.pages.dev/...
+          placeholder: https://blog.sumingkai.de5.net/...
       validations:
           required: true
     - type: dropdown

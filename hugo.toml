@@ -73,7 +73,7 @@ hasCJKLanguage = true
     enable = true
     type = "giscus"
     [params.comments.giscus]
-      repo = "3y3y3y-huaiji/hugo-blog-loveit-theme"
+      repo = "3y3y3y-huaiji/3y3y3y-huaiji.github.io"
       repoId = "R_kgDOQVvNeg"
       category = "Announcements"
       categoryId = "DIC_kwDOQVvNes4DNE5R"
@@ -112,7 +112,7 @@ hasCJKLanguage = true
   [[menu.main]]
     weight = 6
     name = "GitHub"
-    url = "https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme"
+    url = "https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io"
     [menu.main.params]
       icon = "github"
 

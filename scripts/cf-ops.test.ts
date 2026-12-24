@@ -4,7 +4,7 @@ import test from 'node:test';
 import { runCfOps, sanitizeEnvVars, validateSafeId } from './cf-ops.js';
 
 test('validateSafeId 允许合法标识符并拦截路径穿越', () => {
-    assert.equal(validateSafeId('project', 'hugo-blog-loveit-theme'), 'hugo-blog-loveit-theme');
+    assert.equal(validateSafeId('project', 'sumingkai-blog'), 'sumingkai-blog');
     assert.throws(() => validateSafeId('project', '../other'));
     assert.throws(() => validateSafeId('deployment', 'abc/def'));
     assert.throws(() => validateSafeId('account', ''));
@@ -34,7 +34,7 @@ test('runCfOps inspect 返回脱敏后的项目与部署报告', async () => {
                     success: true,
                     result: [
                         {
-                            name: 'hugo-blog-loveit-theme',
+                            name: 'sumingkai-blog',
                             subdomain: 'hugo-blog-loveit-theme.pages.dev',
                             domains: ['blog.sumingkai.de5.net'],
                             production_branch: 'main',
@@ -84,7 +84,7 @@ test('runCfOps inspect 返回脱敏后的项目与部署报告', async () => {
         mockFetch,
     );
 
-    assert.equal(res.project, 'hugo-blog-loveit-theme');
+    assert.equal(res.project, 'sumingkai-blog');
     const target = res.data.target as { domains: string[] };
     assert.deepEqual(target.domains, ['blog.sumingkai.de5.net']);
     assert.ok(res.markdown.includes('`[REDACTED]`'));
