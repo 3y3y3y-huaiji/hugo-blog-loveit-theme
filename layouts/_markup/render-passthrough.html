@@ -1,9 +1,0 @@
-{{- $opts := dict "output" "htmlAndMathml" "displayMode" (eq .Type "block") -}}
-{{- with try (transform.ToMath .Inner $opts) -}}
-  {{- with .Err -}}
-    {{- errorf "Unable to render mathematical markup to HTML using the transform.ToMath function: %s. See %s" . $.Position -}}
-  {{- else -}}
-    {{- .Value -}}
-    {{- $.Page.Store.Set "hasMath" true -}}
-  {{- end -}}
-{{- end -}}

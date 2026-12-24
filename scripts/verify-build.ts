@@ -21,7 +21,7 @@ export function verifyBuild(
     const origin = siteOrigin.replace(/\/$/, '');
     const requiredFiles = [
         'index.html',
-        'index.json',
+        'zh-cn.search-data.json',
         'sitemap.xml',
         'index.xml',
         'robots.txt',
@@ -47,15 +47,18 @@ export function verifyBuild(
         }
 
         try {
-            const searchIndex = JSON.parse(readText(path.join(publicDir, 'index.json')));
-            if (!Array.isArray(searchIndex) || searchIndex.length === 0) {
-                errors.push('public/index.json 为空，搜索索引未生成');
-            } else if (!searchIndex.every((item) => item && item.objectID && item.uri)) {
-                errors.push('public/index.json 条目缺少 objectID/uri，搜索索引结构异常');
+            const searchIndex = JSON.parse(readText(path.join(publicDir, 'zh-cn.search-data.json')));
+            if (
+                !searchIndex ||
+                typeof searchIndex !== 'object' ||
+                Array.isArray(searchIndex) ||
+                Object.keys(searchIndex).length === 0
+            ) {
+                errors.push('public/zh-cn.search-data.json 为空，搜索索引未生成');
             }
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            errors.push(`public/index.json 不是合法 JSON：${message}`);
+            errors.push(`public/zh-cn.search-data.json 不是合法 JSON：${message}`);
         }
 
         if (!readText(path.join(publicDir, 'sitemap.xml')).includes('<urlset')) {

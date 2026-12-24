@@ -1,9 +1,5 @@
 User-agent: *
 
-Disallow: /images/
-Disallow: /js/
-Disallow: /css/
-
 User-agent: MJ12bot
 Disallow: /
 
@@ -21,10 +17,6 @@ Disallow: /
 User-agent: 007ac9
 Disallow: /
 User-agent: 007ac9 Crawler
-Disallow: /
-
-# Block Uptime robot
-User-agent: UptimeRobot/2.0
 Disallow: /
 
 # Block Ezooms Robot
