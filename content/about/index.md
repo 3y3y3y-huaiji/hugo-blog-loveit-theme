@@ -32,6 +32,12 @@ keywords = ["安卓人", "个人博客", "Lean 4", "系统工程", "编译器", 
 - **校验与部署**：GitHub 托管源码，经 GitHub Actions 执行格式、ESLint、TypeScript 类型检查、单元测试、内容契约与产物校验后自动部署至 Cloudflare Pages。
 - **开源许可**：站点仓库代码采用 `Apache-2.0 OR MulanPSL-2.0` 双许可；原创文章默认采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
 
+## 学术与开源档案
+
+- **ORCID**：[0009-0008-2312-6913](https://orcid.org/0009-0008-2312-6913)
+- **论文与 DOI 索引**：本站 [研究与论文](/papers/) · [aixiv-research 总库](https://github.com/androidpoeple-research-bot/aixiv-research) · [aiXiv 平台](https://aixiv.online/)
+- **核心开源组织**：[Qedium](https://github.com/Qedium)（[Lean Init IDE](https://criticalthinking.de5.net/)） · [fermix-lang](https://github.com/fermix-lang)
+
 ## 联系方式
 
 - GitHub：[3y3y3y-huaiji](https://github.com/3y3y3y-huaiji)

@@ -102,16 +102,21 @@ hasCJKLanguage = true
     url = "/categories/"
   [[menu.main]]
     weight = 4
+    identifier = "papers"
+    name = "论文"
+    pageRef = "/papers/"
+  [[menu.main]]
+    weight = 5
     identifier = "about"
     name = "关于"
     pageRef = "/about/"
   [[menu.main]]
-    weight = 5
+    weight = 6
     name = "Search"
     [menu.main.params]
       type = "search"
   [[menu.main]]
-    weight = 6
+    weight = 7
     name = "GitHub"
     url = "https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io"
     [menu.main.params]
