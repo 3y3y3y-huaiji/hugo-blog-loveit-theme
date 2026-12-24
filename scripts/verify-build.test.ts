@@ -42,7 +42,7 @@ test('verifyBuild 能检出缺失的关键产物文件', () => {
         fs.rmSync(path.join(dir, '404.html'));
         fs.rmSync(path.join(dir, 'about', 'index.html'));
         const { errors } = verifyBuild(dir);
-        assert.ok(errors.some((msg) => msg.includes('public/zh-cn.search-data.json')));
+        assert.ok(errors.some((msg) => msg.includes('public/zh-cn.search-data')));
         assert.ok(errors.some((msg) => msg.includes('public/404.html')));
         assert.ok(errors.some((msg) => msg.includes('public/about/index.html')));
     } finally {
@@ -86,12 +86,16 @@ test('verifyBuild 能检出非法或空的搜索索引', () => {
 });
 
 test('verifyBuild 支持生产构建带指纹的 zh-cn.search-data.min.<hash>.json', () => {
-    const dir = makeValidPublic();
-    fs.unlinkSync(path.join(dir, 'zh-cn.search-data.json'));
-    fs.writeFileSync(
-        path.join(dir, 'zh-cn.search-data.min.a1b2c3d4.json'),
-        JSON.stringify({ '/about/': { title: '关于', data: { '': '正文' } } }),
-    );
-    const { errors } = verifyBuild(dir);
-    assert.deepEqual(errors, []);
+    const dir = createValidPublicDir();
+    try {
+        fs.unlinkSync(path.join(dir, 'zh-cn.search-data.json'));
+        fs.writeFileSync(
+            path.join(dir, 'zh-cn.search-data.min.a1b2c3d4.json'),
+            JSON.stringify({ '/about/': { title: '关于', data: { '': '正文' } } }),
+        );
+        const { errors } = verifyBuild(dir);
+        assert.deepEqual(errors, []);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
 });
