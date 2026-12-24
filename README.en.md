@@ -2,7 +2,7 @@
 
 [简体中文](README.md)
 
-[![CI](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/ci.yml)
+[![CI](https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io/actions/workflows/ci.yml)
 [![Hosting](https://badgen.net/badge/Hosting/Cloudflare%20Pages/F38020)](https://pages.cloudflare.com/)
 [![Code License](https://badgen.net/badge/Code/Apache--2.0%20%7C%20MulanPSL--2.0/green)](LICENSE)
 [![Content License](https://badgen.net/badge/Content/CC%20BY%204.0/blue)](LICENSE-CONTENT)
@@ -10,7 +10,7 @@
 A personal blog built with **Hugo + Hextra**, hosted on **Cloudflare Pages**, with comments powered by **GitHub Discussions (Giscus)** and routine checks, deployment, and ops automated via GitHub Actions.
 
 - **Live Site**: <https://blog.sumingkai.de5.net/>
-- **Comments**: [GitHub Discussions](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/discussions)
+- **Comments**: [GitHub Discussions](https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io/discussions)
 
 ## Quick Start
 

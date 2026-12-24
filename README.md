@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-[![CI](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/ci.yml/badge.svg)](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/actions/workflows/ci.yml)
+[![CI](https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io/actions/workflows/ci.yml/badge.svg)](https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io/actions/workflows/ci.yml)
 [![Hosting](https://badgen.net/badge/Hosting/Cloudflare%20Pages/F38020)](https://pages.cloudflare.com/)
 [![Code License](https://badgen.net/badge/Code/Apache--2.0%20%7C%20MulanPSL--2.0/green)](LICENSE)
 [![Content License](https://badgen.net/badge/Content/CC%20BY%204.0/blue)](LICENSE-CONTENT)
@@ -10,7 +10,7 @@
 基于 **Hugo + Hextra** 构建的个人博客，托管于 **Cloudflare Pages**，评论区接入本仓 **GitHub Discussions（Giscus）**，日常构建、部署与 Pages 巡检通过 GitHub Actions 自动化完成。
 
 - **在线站点**：<https://blog.sumingkai.de5.net/>
-- **评论与交流**：[GitHub Discussions](https://github.com/3y3y3y-huaiji/hugo-blog-loveit-theme/discussions)
+- **评论与交流**：[GitHub Discussions](https://github.com/3y3y3y-huaiji/3y3y3y-huaiji.github.io/discussions)
 
 ## 本地开发
 

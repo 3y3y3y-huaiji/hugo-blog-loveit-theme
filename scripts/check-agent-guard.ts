@@ -12,6 +12,8 @@ import { isProtectedGatePath } from './check-anti-tamper.js';
  */
 
 export const BOT_HANDLE = '@androidpoeple-agent-bot';
+export const BOT_HANDLES = [BOT_HANDLE, '@androidpoeple-research-bot'] as const;
+const BOT_LOGINS = new Set(['androidpoeple-agent-bot', 'androidpoeple-research-bot']);
 export const LABEL_AGENT_QUEUE = 'agent-queue';
 export const LABEL_MAINTAINER_REQUEST = 'maintainer-request';
 export const LABEL_EXTERNAL_REQUEST = 'external-request';
@@ -103,12 +105,13 @@ export const classifyMention = (params: {
     const isBot =
         params.authorType === 'Bot' ||
         params.authorLogin.endsWith('[bot]') ||
-        params.authorLogin.toLowerCase() === 'androidpoeple-agent-bot';
+        BOT_LOGINS.has(params.authorLogin.toLowerCase());
     if (isBot) {
         return { shouldAct: false, tier: null, labelsToAdd: [], shouldReply: false };
     }
 
-    if (!params.text.toLowerCase().includes(BOT_HANDLE.toLowerCase())) {
+    const lowerText = params.text.toLowerCase();
+    if (!BOT_HANDLES.some((handle) => lowerText.includes(handle.toLowerCase()))) {
         return { shouldAct: false, tier: null, labelsToAdd: [], shouldReply: false };
     }
 
