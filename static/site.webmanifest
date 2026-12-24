@@ -1,7 +1,7 @@
 {
-  "name": "安卓人的技术博客",
+  "name": "安卓人的博客",
   "short_name": "安卓人",
-  "description": "形式化数学 (Lean 4)、几何深度学习与系统工程的技术博客。",
+  "description": "安卓人的个人博客。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",
