@@ -1,73 +1,74 @@
 +++
-title = "为什么 AI 写出来的 Rust，往往还不如它写的 Java？"
+title = "为什么 AI 写的 Rust，经常跑不过 AI 写的 Java"
 date = 2026-12-25T17:30:00+08:00
 draft = false
 author = "安卓人"
-description = "拿 50 万条日志在同台机器上把 Rust 和 Java 跑了一遍，顺手排掉了分配器探针和局部锁逃逸两个测试坑，看清大模型绕开借用检查器的真实性能拐点。"
-summary = "同机无探针实测 50 万条日志解析：拆解 AI 为了让 cargo check 过编而写出的 Rust，究竟是在哪一步反过来跑输 Java 的。"
-tags = ["Rust", "Java", "JVM", "AI编程", "性能分析"]
-categories = ["系统工程"]
+description = "当无状态局部函数撞上跨时间全局状态机：用 50 万行无插桩基准测试，看清 AI 写 Rust 时的局部最小改动如何一步步把性能送过 Java 17。"
+summary = "借用检查器逼出的不是零成本抽象，而是 .clone()、collect() 和 Arc<Mutex>。测了一遍 50 万行日志聚合，记录真正的拐点和背后的物理机制。"
+tags = ["Rust", "Java", "AI", "性能", "编译器"]
+categories = ["工程思考"]
 +++
 
-让 AI 用 Rust 写业务服务或数据处理脚本，最后压测跑不过隔壁 Java、内存毛刺先飙上去，这事自己踩过几次就明白原因了。大模型每天在终端里跟 Rust 借用检查器拉扯，最后基本都会收敛到下面这张图里的三招：
+如果把人脑和 LLM 放在一起比，最本质的差别不在参数量，而在计算模型：AI 是函数，人类是状态机。
 
-![AI 对抗 Rust 借用检查器的三板斧：.clone()、Arc<Mutex<T>> 与 Box::leak()](/images/posts/ai-vs-rust-borrow-checker.jpg)
+人在写代码时，脑子里维护着一整张跨模块、跨生命周期的隐式状态图——这块内存谁拥有、借用活到哪个栈帧、哪条路径只读不写。LLM 在推理时没有这种持久状态机，它只是一个无状态的局部函数（`Context -> Distribution`），看着当前报错上下文，去采样距离绿灯最近的局部最小改动（minimal-diff）。
 
-`E0382` 报错了就顺手 `.clone()`；闭包或异步任务要共享可变状态就包一层 `Arc<Mutex<T>>`；真被 `'static` 生命周期逼到墙角，极端情况下甚至能摸出 `Box::leak()`——借用检查器只管有没有悬垂指针和越界，不管内存漏不漏，照样盖一个 `SAFE & COMPILES ✓`。
+当这个局部函数碰上 Rust 的借用检查器，摩擦就来了。Rust 的借用检查器是一套跨时间、跨调用链的全局状态机。改顺一个 `E0382` 或生命周期冲突，正确解法往往得回头动函数签名、改结构体字段、重构所有权拓扑——这对局部最小改动来说代价太大了。于是 AI 本能地绕开全局重构，伸手抓那些“只改这一行就能编过”的逃生舱：把 `&str` 换成 `String` 到处 `.clone()`，跨作用域直接套一层 `Arc<Mutex<T>>`；至于在极少数卡死 `'static` 的场景（普通 CRUD 里倒不常见），甚至会搬出 `Box::leak()`——毕竟在 Rust 的类型系统里，内存泄漏明确是 Safe 的，只要 `cargo check` 能绿就行。
 
-为了搞清楚这几招到底在机器上吃掉了多少时间，我在同一台 Intel Xeon 6985P-C 上拿 `rustc 1.101.0 -C opt-level=3` 和 `OpenJDK 17.0.21.1` 跑了一个很普通的对照：解析 50 万条管道符分隔的请求日志，按路由汇总延迟，所有版本校验和严格一致（`125748400`），全部用默认 `HashMap::new()` / `new HashMap<>()`。
+![AI 绕过 Rust 借用检查器的经典写法](/images/posts/ai-vs-rust-borrow-checker.jpg)
 
-## 先交代两个自己踩过的测试坑
+换成 Java，这套“局部近视”的写代码方式反而没怎么撞墙。JVM 从诞生那天起就是一块巨大的运行时缓冲垫，专门替局部随意分配的短命对象兜底。
 
-第一版跑出来的时候，AI 写法 Rust 掉到了 97 ms，看着特别解气。但回头翻代码核账，发现测试本身藏着两个坑：
+话说到这儿还是纸上谈兵。我干脆写了个很朴素的日志聚合任务，把两种风格的 AI 代码拉到同一台机器上跑了一遍。任务很简单：解析 50 万条管道分隔的请求日志（`ts|route|region|status|latency`），按 `route` 累加 `latency`，全部使用各自语言默认的 `HashMap::new()` / `new HashMap<>()`。
 
-1. Rust 那边为了顺手打印堆分配次数，在计时二进制里挂了自定义 `#[global_allocator]`，每次分配往两个全局 `AtomicUsize` 里 `fetch_add`。在 x86 上这会编译成 `lock xadd`，350 万次分配硬生生给 Rust 多加了 **15.5 ms** 的原子指令测量税。
-2. Java 那边一开始把 `synchronized` 的锁对象写成了方法内的局部变量 `Object lock = new Object()`，HotSpot C2 逃逸分析直接把这把锁消掉了，根本没真进锁路径。
+顺带交代个插曲：最早我给 Rust 挂了 `#[global_allocator]` 和 `CountingAlloc`（每次分配做一次 `AtomicUsize::fetch_add`）想同时测耗时和分配次数，结果那层原子计数自己在 x86 上平白多加了 8.1 ms 到 15.5 ms 的噪声。数据直接作废。最后这版表格里的耗时全部是**完全无插桩**的二进制测出来的，分配次数单独开了一个逻辑相同的 `bench_alloc_only` 跑出来。
 
-把这两个坑平掉——Rust 改用完全无探针的独立二进制计时（堆分配次数另跑一个计数二进制统计），Java 改用 `static final Object SHARED_LOCK` 防止局部锁逃逸，预热 5 轮 JIT 后取 5 轮最佳——出来的账本比第一版有意思得多：
+| 变体 | 最快 (ms) | 中位 (ms) | 分配次数 | 分配字节 |
+| --- | ---: | ---: | ---: | ---: |
+| 惯用 `&str` Rust（惰性 `split('\|').next()`，零拷贝） | 19.80 | 20.03 | 3 | 748 B |
+| AI Rust 1（仅 `String` 字段，仍用惰性 `split('\|').next()`） | 38.68 | 39.35 | 2,000,003 | 25.2 MB |
+| Java 17（`static final` 共享 `synchronized` HashMap） | 61.61 | 64.69 | TLAB (未计) | TLAB (未计) |
+| Java 17（普通 AI 风格 `split("\\|")` + `new ParsedEvent`） | 62.25 | 64.80 | TLAB (未计) | TLAB (未计) |
+| AI Rust 2（`String` + `split('\|').collect::<Vec<&str>>()`） | 63.33 | 64.52 | 3,000,003 | 121.2 MB |
+| AI Rust 3（`String` + `split.collect` + `Mutex`，无 `route.clone()`） | 75.10 | 76.53 | 3,000,004 | 121.2 MB |
+| AI Rust 4（`String` + `split.collect` + `ev.route.clone()` + `Arc<Mutex>`） | 81.47 | 83.91 | 3,500,004 | 131.4 MB |
 
-| 实现方式 | 50 万条最佳耗时 | 堆分配与同步机制 |
-| :--- | :--- | :--- |
-| 地道借用 Rust（`&str` + 惰性 `split`） | **19.80 ms** | 3 次（748 B，仅 Map 扩容） |
-| AI Rust 1（仅字段改 `String`，仍用惰性 `split`） | 38.68 ms | 2,000,003 次（25.2 MB） |
-| 共享 `synchronized` 锁 Java 17 | 61.61 ms | 无竞争轻量级锁 / 锁粗化 |
-| 朴素 AI 风格 Java 17（`split` + `new`） | **62.25 ms** | TLAB 碰撞指针 + C2 逃逸分析 |
-| AI Rust 2（`String` + `split().collect()`） | 63.33 ms | 3,000,003 次（121.2 MB） |
-| AI Rust 3（再加 `Mutex`，不额外 clone key） | 75.10 ms | 3,000,004 次（121.2 MB） |
-| 典型过编 Rust（`+ route.clone() + Arc<Mutex>`） | **81.47 ms** | 3,500,004 次（131.4 MB） |
+> 测试环境：Intel(R) Xeon(R) 6985P-C (2 vCPU)，`rustc 1.101.0 (4fe83d837 2026-12-22)` `-C opt-level=3`，`OpenJDK 17.0.21.1`（5 轮 JIT 预热后取 5 轮最快/中位）；`N = 500,000`，所有变体校验和均为 `125748400`。Java 锁测试使用 `static final Object SHARED_LOCK = new Object()`（非局部变量，防止 C2 用局部逃逸分析直接消除锁）。Java 堆字节未插桩，故标记为 `TLAB (未计)`。
 
-## 真正的拐点不在 `String`，在顺手写出来的组合拳
+跑出来的结果和预期有点不一样。
 
-重跑完最反直觉的一行是 **38.68 ms**：如果 AI 只是为了躲 `'a` 生命周期把结构体字段改成 `String`，但解析时依然用惰性迭代器 `line.split('|').next()`，Rust 虽然比地道零拷贝（`19.80 ms`）慢了一倍，但还是稳赢 Java 17（`62.25 ms`）。
+我原本以为光把 `&str` 换成 `String` 就该输给 Java 了。实际没有。AI Rust 1 干了 200 万次小对象分配、花了 25.2 MB，耗时从 19.80 ms 翻倍到 38.68 ms，但依然比 Java 17 快出二十多毫秒。
 
-真正把它拖下水的，是大模型顺手写出来的一行「Python/Java 习惯代码」：
+真正的转折点出现在下一层。AI 特别喜欢顺手把一行切分成下标数组：
 
 ```rust
-// 地道借用：直接切 &str，零临时容器
+// 惯用写法：零分配，按需推进迭代器
 let mut parts = line.split('|');
+let _ts = parts.next();
 let route = parts.next().unwrap();
-
-// AI 常见写法：先 collect 成 Vec 方便按索引取值，字段全转 String 避开 'a
-let parts: Vec<&str> = line.split('|').collect();
-let route = parts[1].to_string();
 ```
 
-每条日志 5 个字段，`split('|').collect::<Vec<&str>>()` 会触发 `Vec` 从 `0 -> 4 -> 8` 两次堆扩容，50 万行直接多砸出 100 万次堆分配、总吞吐飙到 121.2 MB，耗时跳到 `63.33 ms`，当场和朴素 Java 17（`62.25 ms`）打平甚至微输。再往共享状态上套一层 `Mutex`，耗时掉到 `75.10 ms`；为了躲借用冲突再在进 Map 前顺手补一句 `ev.route.clone()` 和 `Arc::clone`，直接落到 `81.47 ms`——比地道 Rust 慢了 **4.1 倍**，比同样套了共享锁的 Java 17 慢了 **32%**。
+```rust
+// AI 常见写法：收集成 Vec 再套克隆和锁
+let parts: Vec<&str> = line.split('|').collect();
+let mut map = shared.lock().unwrap();
+*map.entry(ev.route.clone()).or_insert(0) += ev.latency;
+```
 
-## 为什么会这样？局部梯度碰上了两套完全不同的运行时
+就是这一句 `line.split('|').collect::<Vec<&str>>()`，让 Rust 原本的零拷贝切分变成每行多出两次堆分配（`Vec<&str>` 容量从 `0 -> 4 -> 8` 翻倍，胖指针占 `64 + 128 = 192 B/line`）。总量不多不少，正好多了 1,000,000 次分配和 96.0 MB（`121.2 - 25.2 MB`）。到这一步（AI Rust 2，63.33 ms 最快 / 64.52 ms 中位），它和 Java 17（61.61–62.25 ms 最快 / 64.69–64.80 ms 中位）其实打了个统计上的平手——看中位数，Rust 甚至还领先 0.17–0.28 ms。
 
-从激励上看，大模型在「编译—报错—修代码」的循环里只盯着一件事：用最少改动把 `cargo check` 抹绿。改所有权边界往往要动五六个函数签名、给结构体补生命周期参数；把字段改成 `String`、加 `.clone()` 或者套 `Arc<Mutex<T>>` 只需要改一两行。局部梯度下，模型拿到 `exit code 0` 就算交差。
+真正毫无悬念地反超，发生在套上锁和额外克隆之后。加上 `Mutex`（AI Rust 3），直接跳到 75.10 ms（中位 76.53 ms）；再叠上 `ev.route.clone()` 和 `Arc<Mutex>`（AI Rust 4），来到 81.47 ms（中位 83.91 ms）。比惯用 Rust 慢了 4.1 倍，比 Java 17 慢了 31%–32%。
 
-但机器执行的时候，两边的物理动作完全不一样。
+把这 60 多毫秒的退化拆开，底下其实是三件很具体的物理账。
 
-Java 17 里 `new ParsedEvent(...)` 不会去敲操作系统的 `malloc`。HotSpot 给每个线程发了私有缓冲区 **TLAB**，分配短命小对象多数时候只是把指针往前推几字节；C2 逃逸分析确认 `ParsedEvent` 没逃出循环，还可以直接标量替换进寄存器（`String.split("\\|")` 产生的短命数组和子串仍在 TLAB 里分配，但 JDK 17 对单字符分隔符早就不走正则引擎）。再加上 Java 的 `String.hashCode()` 既快又带缓存，面对共享 `static final` 锁在无竞争状态下还能走轻量级锁和锁粗化，所以 `62.25 ms` 和 `61.61 ms` 基本重合在噪声区间内。
+首先是分配器。Rust 在 Linux 上默认走 `glibc malloc/free`，300 万到 350 万次进出通用分配器，每一趟都在走空闲链表、对齐和元数据簿记。Java 17 这边，虽然 `String.split("\\|")`（JDK 17 对单字符转义分隔符走了非正则快路径）同样在造大量短命字符串和数组，但 TLAB 的 bump-pointer 分配基本就是移动一下线程本地指针；而外层那层 `new ParsedEvent`，C2 逃逸分析直接做了标量替换（scalar replacement），根本没往堆上落。
 
-AI 妥协出来的 Rust 刚好把这套账反着算。Linux 下默认 `glibc malloc/free` 没有分代年轻代也没有 TLAB，300 万到 350 万次短命堆分配全得老老实实走通用分配器；标准库 `HashMap` 默认用的是防碰撞加密哈希 **SipHash 1-3**，热循环里反复对新拷贝出来的 `String` 算哈希又叠了一层静默税；`Arc` 的原子引用计数和 `Mutex` 的原子 CAS 快路径在编译期就已经写死，再叠加 `ev.route.clone()` 多出来的 50 万次分配，生生比同款不加锁版本多吃掉 18 ms。相当于拿通用分配器加原子计数，手工拼了一个没有碰撞指针、也没有逃逸分析的低配版 GC。至于图里第三格的 `Box::leak()`，日常 CRUD 里模型倒不至于随手乱用，但只要真在 `'static` 绝境下被塞进长生命周期服务的请求路径里，编译照样过，线上内存一路涨到 OOM。
+其次是哈希。Rust 标准库的 `HashMap::new()` 为了防 HashDoS，默认用的是密码学哈希 SipHash 1-3。不过这里要分清主次：SipHash 是一笔**恒定的背景税**，惯用 Rust 的 19.80 ms 里也包含它，它并不是 19.80 ms 飙升到 81.47 ms 的罪魁祸首。对比之下，Java 的 `String.hashCode()` 是非密码学的快速计算（而且只在复用实例上命中缓存，对每次新 `split` 出来的 token 同样要现算），所以在同等粗放写法下，Java 的哈希路径本身就轻一些。
 
-## 把边界也放进同一张账本
+最后是锁和原子操作。`std::sync::Mutex` 在 Linux 无竞争时并不是每行切一次系统调用，而是走用户态 futex CAS；但在 50 万次循环里，AI Rust 3 相比 AI Rust 2 多出来的 `+11.77 ms` 折合每轮约 23.5 ns，这就是实打实的原子指令开销。至于 AI Rust 4 再多出来的 `+6.37 ms`（75.10 ms 到 81.47 ms），是 `Arc` 原子引用计数和 `ev.route.clone()`（额外 50 万次分配、10.2 MB）打包在一起的账。反观 HotSpot 17 这边，无竞争的 `synchronized` 走的是轻量级锁（lightweight locking）加锁粗化（lock coarsening），所以共享锁测试 61.61 ms 和无锁版本 62.25 ms 几乎没差。
 
-这里测的是单线程、5 轮 JIT 预热后、无内存压力的峰值吞吐，恰恰落在 HotSpot C2 最舒服的区间里。如果把 Rust 默认分配器换成 `mimalloc` 或 `jemalloc`，63 ms 和 81 ms 那几档能往下压一截，但和零拷贝借用的 `19.80 ms` 依然隔着数量级，多余的 `Arc` 原子计数和锁也消不掉。
+当然，有人会问：给 Rust 换个 `mimalloc`/`jemalloc`，再把 `HashMap` 换成 `FxHash`/`ahash` 行不行？有用，确实能压低 63–81 ms 这几个档位的分配开销，也能去掉 SipHash 那笔背景税。但它们既不能把 350 万次堆分配变成 3 次，也抹不掉 `Arc`/`Mutex` 上的原子指令。
 
-反过来，就算 AI 写得糙，Rust 在另一些地方账本依然占便宜：几 MB 的边缘 CLI 或 Serverless 小工具扛不住 JVM 的冷启动和常驻内存；对 P99/P999 长尾延迟敏感的服务要躲 GC 停顿；而且 `Option`、`Result` 和穷举 `match` 至少能在编译期把 AI 最爱犯的空指针和吞异常拦下来——Java 吞吐好看，半夜甩个 `NullPointerException` 也是常事。
+这组数字本身也卡在一个很窄的甜点区里：单线程、5 轮预热完成、没有内存压力的峰值吞吐——这恰恰是 HotSpot C2 最擅长的工况。真放到生产里，CLI 或 Serverless 的冷启动、常驻内存占用、没有 GC 抖动的 P99/P999 尾延迟，Rust 的结构性优势一点没丢；哪怕代码是 AI 写的，Rust 的 `Option`、`Result` 和穷尽 `match` 依然能在编译期拦掉大量 Java 里顺手就漏出去的 `NullPointerException`。
 
-如果团队平时主要是 CRUD 和数据胶水、也没打算花精力 review 所有权边界，直接让 AI 写 Java 或 Go 往往更省心，那两套运行时本来就是为了兜住写得不算精致的对象分配代码而打磨出来的。真要用 AI 写 Rust，review PR 时盯紧热路径搜三样东西最管用：`.clone()`、无意义的 `.collect::<Vec<_>>()`，以及不该出现在循环里的 `Arc<Mutex>`。
+所以问题从来不是“Rust 慢”或者“Java 快”。Rust 的零成本抽象需要你提前把所有权账算清楚；AI 在局部最小改动下为了过编译塞进去的每一层 `.clone()`、`collect()` 和 `Arc<Mutex>`，其实都是在把原本该由编译期解决的复杂度，连本带利地挪回运行时去还。
