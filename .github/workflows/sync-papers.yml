@@ -98,7 +98,7 @@ jobs:
 
             - name: Dispatch Cloudflare Pages Deploy if main Ahead of Last Deploy
               env:
-                  GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   REPO_FULL: ${{ github.repository }}
               run: |
                   set -euo pipefail
