@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<?xml-stylesheet href="/rss.xsl" type="text/xsl"?>
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+{{- printf "\n<?xml-stylesheet href=\"/rss.xsl\" type=\"text/xsl\"?>\n" | safeHTML }}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>{{ .Site.Title }} – {{ .Title }}</title>
+    <title>{{ if eq .Title .Site.Title }}{{ .Site.Title }}{{ else }}{{ .Title }} – {{ .Site.Title }}{{ end }}</title>
     <link>{{ .Permalink }}</link>
     <description>{{ if ne .Title .Site.Title }}{{ .Site.Title }}「{{ .Title }}」的最新内容订阅{{ else }}{{ .Site.Params.description | default (printf "%s 的最新内容订阅" .Site.Title) }}{{ end }}</description>
     <generator>Hugo -- gohugo.io</generator>{{ with partial "utils/hugo-compat/language-locale.html" .Site.Language }}
