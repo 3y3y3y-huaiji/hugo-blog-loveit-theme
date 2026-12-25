@@ -1,0 +1,37 @@
+# {{ site.Title }}
+
+> {{ site.Params.description }}
+
+## Author & Verified Identity
+
+- Name: 苏铭楷 (MingKai Su / 安卓人 / 3y3y3y-huaiji)
+- ORCID: https://orcid.org/0009-0008-2312-6913
+- GitHub: https://github.com/3y3y3y-huaiji
+- Website: {{ site.BaseURL }}
+- RSS Feed: {{ "index.xml" | absURL }}
+- Sitemap: {{ "sitemap.xml" | absURL }}
+
+## Core Pages
+
+- [首页]({{ site.BaseURL }}): 站点入口与最新文章
+- [文章列表]({{ "posts/" | absURL }}): 系统工程、编译器、形式化验证与多智能体实测笔记
+- [研究与论文]({{ "papers/" | absURL }}): 经 Lean 4 证明内核与零浮点精确 Rust 校验器核验的预印本与 Zenodo DOI 归档
+- [关于]({{ "about/" | absURL }}): 作者背景、零信任验证方法论与开源项目索引
+
+## Articles
+{{ range where site.RegularPages "Section" "posts" }}
+- [{{ .Title }}]({{ .Permalink }}) ({{ .Date.Format "2006-01-02" }}): {{ .Description | default (.RawSummary | default (.Summary | plainify | truncate 160)) }}
+{{- end }}
+
+## Verified Preprints & Papers
+{{ with hugo.Data.papers }}
+{{- range . }}
+- [aiXiv:{{ .aixiv_id }} v{{ .version }} ({{ .category }}) — {{ .title }}]({{ .aixiv_url }}){{ with .zenodo_doi }} | Zenodo DOI: https://doi.org/{{ . }}{{ end }}{{ with .source_url }} | Source: {{ . }}{{ end }}
+{{- end }}
+{{- end }}
+
+## Open-Source Organizations & Projects
+
+- [Qedium](https://github.com/Qedium): 浏览器原生 Lean 4 Wasm IDE 与 Init-only 非标准分析形式化核心 (https://criticalthinking.de5.net/)
+- [Fermix Lang](https://github.com/fermix-lang): 无生命周期标注、可形式化验证与自举的系统编程语言
+- [aixiv-research](https://github.com/androidpoeple-research-bot/aixiv-research): 形式化数学与计算物理预印本、Lean 4 证明与零浮点 Rust 校验源码仓库

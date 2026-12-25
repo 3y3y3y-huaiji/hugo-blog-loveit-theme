@@ -1,5 +1,91 @@
 {{- with .OutputFormats.Get "RSS" }}
   <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}" />
 {{- end }}
+<link rel="alternate" type="text/plain" title="LLMs Index" href="{{ "llms.txt" | absURL }}" />
 <link rel="me" href="https://orcid.org/0009-0008-2312-6913" />
 <link rel="me" href="https://github.com/3y3y3y-huaiji" />
+{{- $base := site.BaseURL -}}
+{{- $person := dict
+  "@type" "Person"
+  "@id" (printf "%s#author" $base)
+  "name" "苏铭楷"
+  "alternateName" (slice "MingKai Su" "安卓人" "3y3y3y-huaiji")
+  "url" (printf "%sabout/" $base)
+  "identifier" "https://orcid.org/0009-0008-2312-6913"
+  "knowsAbout" (slice "Lean 4" "Formal Verification" "Systems Engineering" "Rust" "Fermix" "Mathematics" "Physics" "AI")
+  "sameAs" (slice
+    "https://orcid.org/0009-0008-2312-6913"
+    "https://github.com/3y3y3y-huaiji"
+    "https://github.com/Qedium"
+    "https://github.com/fermix-lang"
+    "https://github.com/androidpoeple-research-bot/aixiv-research"
+    "https://criticalthinking.de5.net/"
+  )
+-}}
+{{- $website := dict
+  "@type" "WebSite"
+  "@id" (printf "%s#website" $base)
+  "url" $base
+  "name" site.Title
+  "description" site.Params.description
+  "inLanguage" "zh-CN"
+  "author" (dict "@id" (printf "%s#author" $base))
+-}}
+{{- $ld := dict -}}
+{{- if .IsHome -}}
+  {{- $ld = dict "@context" "https://schema.org" "@graph" (slice $website $person) -}}
+{{- else if and (eq .Section "posts") .IsPage -}}
+  {{- $desc := .Description | default (.RawSummary | default (.Summary | plainify | truncate 160)) -}}
+  {{- $img := "images/og-cover.png" | absURL -}}
+  {{- with .Params.images -}}
+    {{- $img = index . 0 | absURL -}}
+  {{- end -}}
+  {{- $keywords := .Params.keywords | default .Params.tags -}}
+  {{- $post := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" .Title
+    "description" $desc
+    "url" .Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+    "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+    "inLanguage" "zh-CN"
+    "author" $person
+    "publisher" $person
+    "image" $img
+    "wordCount" .WordCount
+  -}}
+  {{- with $keywords -}}
+    {{- $post = merge $post (dict "keywords" .) -}}
+  {{- end -}}
+  {{- $ld = $post -}}
+{{- else if eq .RelPermalink "/about/" -}}
+  {{- $ld = dict
+    "@context" "https://schema.org"
+    "@type" "ProfilePage"
+    "url" .Permalink
+    "name" .Title
+    "description" (.Description | default site.Params.description)
+    "inLanguage" "zh-CN"
+    "mainEntity" $person
+  -}}
+{{- else if eq .RelPermalink "/papers/" -}}
+  {{- $papersCount := 0 -}}
+  {{- with hugo.Data.papers -}}
+    {{- $papersCount = len . -}}
+  {{- end -}}
+  {{- $ld = dict
+    "@context" "https://schema.org"
+    "@type" "CollectionPage"
+    "url" .Permalink
+    "name" .Title
+    "description" (.Description | default site.Params.description)
+    "inLanguage" "zh-CN"
+    "author" $person
+    "numberOfItems" $papersCount
+  -}}
+{{- end -}}
+{{- if gt (len $ld) 0 -}}
+  {{ printf "<script type=\"application/ld+json\">%s</script>" ($ld | jsonify) | safeHTML }}
+{{- end -}}
