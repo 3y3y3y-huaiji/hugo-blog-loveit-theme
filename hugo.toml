@@ -74,10 +74,10 @@ hasCJKLanguage = true
     enable = true
     type = "giscus"
     [params.comments.giscus]
-      repo = "3y3y3y-huaiji/3y3y3y-huaiji.github.io"
-      repoId = "R_kgDOQVvNeg"
+      repo = "3y3y3y-huaiji/Giscus-Comment-Repository"
+      repoId = "R_kgDOQXU1Sg"
       category = "Announcements"
-      categoryId = "DIC_kwDOQVvNes4DNE5R"
+      categoryId = "DIC_kwDOQXU1Ss4Cx4Z7"
       mapping = "title"
       reactionsEnabled = "1"
       emitMetadata = "1"
