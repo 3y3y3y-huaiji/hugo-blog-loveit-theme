@@ -1,0 +1,16 @@
+{{- $dest := .Destination -}}
+{{- $alt := .PlainText | default .Text -}}
+{{- $title := .Title -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+{{- if hasPrefix $dest "/" -}}
+  {{- $staticPath := printf "static%s" $dest -}}
+  {{- if fileExists $staticPath -}}
+    {{- with (imageConfig $staticPath) -}}
+      {{- $w = .Width -}}
+      {{- $h = .Height -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $isPostHero := hasPrefix $dest "/images/posts/" -}}
+<img src="{{ $dest | safeURL }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }}{{ if and (gt $w 0) (gt $h 0) }} width="{{ $w }}" height="{{ $h }}"{{ end }}{{ if $isPostHero }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async" />

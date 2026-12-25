@@ -6,11 +6,11 @@
       <main id="content" class="hx:w-full hx:min-w-0 hextra-max-content-width hx:px-6 hx:pt-8 hx:md:px-12">
         <section class="hx:mb-12 hx:pb-8 hx:border-b hx:border-gray-200 hx:dark:border-neutral-800">
           <h1 class="hx:text-4xl hx:font-bold hx:tracking-tight hx:text-slate-900 hx:dark:text-slate-100">{{ .Title }}</h1>
-          <div class="content hx:mt-4 hx:text-lg hx:text-gray-600 hx:dark:text-gray-300">
+          <div class="content hx:mt-4 hx:text-lg hx:text-gray-700 hx:dark:text-gray-300">
             {{ .Content }}
           </div>
           <div class="hx:mt-6 hx:flex hx:flex-wrap hx:gap-3">
-            <a href="/posts/" class="hx:inline-flex hx:items-center hx:rounded-lg hx:bg-primary-600 hx:px-4 hx:py-2 hx:text-sm hx:font-medium hx:text-white hx:hover:bg-primary-700">
+            <a href="/posts/" class="hx:inline-flex hx:items-center hx:rounded-lg hx:bg-primary-700 hx:px-4 hx:py-2 hx:text-sm hx:font-medium hx:text-white hx:hover:bg-primary-800">
               浏览全部文章 →
             </a>
             <a href="/papers/" class="hx:inline-flex hx:items-center hx:rounded-lg hx:border hx:border-gray-300 hx:dark:border-neutral-700 hx:px-4 hx:py-2 hx:text-sm hx:font-medium hx:text-gray-700 hx:dark:text-gray-200 hx:hover:bg-gray-50 hx:dark:hover:bg-neutral-800">
@@ -34,17 +34,17 @@
                 <div class="hx:text-sm hx:leading-7">
                   {{ partial "tags.html" (dict "context" .) }}
                 </div>
-                <p class="hx:opacity-80 hx:mt-3 hx:leading-7">{{- partial "utils/page-description" . -}}</p>
-                <p class="hx:opacity-80 hx:mt-1 hx:leading-7">
-                  <a class="hx:text-[color:hsl(var(--primary-hue),100%,50%)] hx:underline hx:underline-offset-2 hx:decoration-from-font" href="{{ .RelPermalink }}">
+                <p class="hx:text-gray-700 hx:dark:text-gray-300 hx:mt-3 hx:leading-7">{{- partial "utils/page-description" . -}}</p>
+                <p class="hx:mt-1 hx:leading-7">
+                  <a class="hx:text-primary-700 hx:dark:text-primary-400 hx:underline hx:underline-offset-2 hx:decoration-from-font" href="{{ .RelPermalink }}">
                     {{- $readMore -}}
                   </a>
                 </p>
-                <p class="hx:opacity-50 hx:text-sm hx:mt-2 hx:leading-7">{{ partial "utils/format-date" .Date }}</p>
+                <p class="hx:text-gray-600 hx:dark:text-gray-400 hx:text-sm hx:mt-2 hx:leading-7">{{ partial "utils/format-date" .Date }}</p>
               </div>
             {{- end }}
           {{- else -}}
-            <p class="hx:text-gray-500 hx:dark:text-gray-400" data-empty-posts>暂无文章，第一批新内容整理中。</p>
+            <p class="hx:text-gray-600 hx:dark:text-gray-400" data-empty-posts>暂无文章，第一批新内容整理中。</p>
           {{- end -}}
         </section>
       </main>
