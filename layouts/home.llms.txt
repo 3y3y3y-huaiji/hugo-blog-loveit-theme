@@ -20,11 +20,11 @@
 
 ## Articles
 {{ range where site.RegularPages "Section" "posts" }}
-- [{{ .Title }}]({{ .Permalink }}) ({{ .Date.Format "2006-01-02" }}): {{ .Params.description | default (.Params.summary | default (.Summary | plainify | truncate 160)) }}
+- [{{ .Title }}]({{ .Permalink }}) ({{ .Date.Format "2006-01-02" }}): {{ .Description | default (.RawSummary | default (.Summary | plainify | truncate 160)) }}
 {{- end }}
 
 ## Verified Preprints & Papers
-{{ with site.Data.papers }}
+{{ with hugo.Data.papers }}
 {{- range . }}
 - [aiXiv:{{ .aixiv_id }} v{{ .version }} ({{ .category }}) — {{ .title }}]({{ .aixiv_url }}){{ with .zenodo_doi }} | Zenodo DOI: https://doi.org/{{ . }}{{ end }}{{ with .source_url }} | Source: {{ . }}{{ end }}
 {{- end }}

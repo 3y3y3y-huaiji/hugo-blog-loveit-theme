@@ -35,7 +35,7 @@
 {{- if .IsHome -}}
   {{- $ld = dict "@context" "https://schema.org" "@graph" (slice $website $person) -}}
 {{- else if and (eq .Section "posts") .IsPage -}}
-  {{- $desc := .Params.description | default (.Params.summary | default (.Summary | plainify | truncate 160)) -}}
+  {{- $desc := .Description | default (.RawSummary | default (.Summary | plainify | truncate 160)) -}}
   {{- $img := "images/og-cover.png" | absURL -}}
   {{- with .Params.images -}}
     {{- $img = index . 0 | absURL -}}
@@ -66,13 +66,13 @@
     "@type" "ProfilePage"
     "url" .Permalink
     "name" .Title
-    "description" (.Params.description | default site.Params.description)
+    "description" (.Description | default site.Params.description)
     "inLanguage" "zh-CN"
     "mainEntity" $person
   -}}
 {{- else if eq .RelPermalink "/papers/" -}}
   {{- $papersCount := 0 -}}
-  {{- with site.Data.papers -}}
+  {{- with hugo.Data.papers -}}
     {{- $papersCount = len . -}}
   {{- end -}}
   {{- $ld = dict
@@ -80,7 +80,7 @@
     "@type" "CollectionPage"
     "url" .Permalink
     "name" .Title
-    "description" (.Params.description | default site.Params.description)
+    "description" (.Description | default site.Params.description)
     "inLanguage" "zh-CN"
     "author" $person
     "numberOfItems" $papersCount
