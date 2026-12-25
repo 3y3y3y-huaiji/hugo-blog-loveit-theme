@@ -36,13 +36,13 @@ jobs:
                   REPO_FULL: ${{ github.repository }}
               run: |
                   set -euo pipefail
-                  LAST_DEPLOY_SHA=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+                  LAST_DEPLOY_SHA=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status success --limit 10 --json headSha,event --jq '[.[] | select(.event != "workflow_run")][0].headSha // empty')
                   for i in $(seq 1 8); do
                     MAIN_SHA=$(gh api "repos/${REPO_FULL}/commits/main" --jq '.sha')
                     echo "[${i}/8] main=${MAIN_SHA} last_deploy=${LAST_DEPLOY_SHA:-NONE}"
                     if [ "$MAIN_SHA" != "$LAST_DEPLOY_SHA" ]; then
-                      ACTIVE=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status in_progress --limit 1 --json databaseId --jq 'length')
-                      QUEUED=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status queued --limit 1 --json databaseId --jq 'length')
+                      ACTIVE=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status in_progress --limit 10 --json databaseId,event --jq "[.[] | select(.event != \"workflow_run\" and (.databaseId | tostring) != \"${GITHUB_RUN_ID}\")] | length")
+                      QUEUED=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status queued --limit 10 --json databaseId,event --jq '[.[] | select(.event != "workflow_run")] | length')
                       if [ "$ACTIVE" -gt 0 ] || [ "$QUEUED" -gt 0 ]; then
                         echo "已有进行中或排队中的 main 部署任务，跳过重复触发。"
                         exit 0
