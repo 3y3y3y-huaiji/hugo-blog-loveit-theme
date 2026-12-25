@@ -1,5 +1,47 @@
 [
   {
+    "slug": "2026-12-upstar-octal-spa",
+    "aixiv_id": "2612.10639",
+    "title": "Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31",
+    "short_title": "Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31",
+    "category": "math.CO",
+    "version": 1,
+    "listed": true,
+    "zenodo_doi": null,
+    "license": "CC BY 4.0",
+    "aixiv_url": "https://aixiv.online/abs/2612.10639",
+    "source_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-upstar-octal-spa",
+    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research"
+  },
+  {
+    "slug": "2026-12-partizan-octal-spa",
+    "aixiv_id": "2612.10263",
+    "title": "Unconditional One-Counter Semilinear Automaton Classification for Six Partizan Octal Games",
+    "short_title": "Unconditional One-Counter Semilinear Automaton Classification for Six Partizan Octal Games",
+    "category": "math.CO",
+    "version": 1,
+    "listed": true,
+    "zenodo_doi": null,
+    "license": "CC-BY-4.0",
+    "aixiv_url": "https://aixiv.online/abs/2612.10263",
+    "source_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-partizan-octal-spa",
+    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research"
+  },
+  {
+    "slug": "2026-12-ar8-exact-37",
+    "aixiv_id": "2612.10260",
+    "title": "Exact Determination and Extremal Uniqueness of the Anti-Ramsey Partition Number ar*(8) = 37",
+    "short_title": "2026-12: Exact Anti-Ramsey Partition Number ar*(8) = 37",
+    "category": "math.CO",
+    "version": 1,
+    "listed": true,
+    "zenodo_doi": null,
+    "license": "CC BY 4.0",
+    "aixiv_url": "https://aixiv.online/abs/2612.10260",
+    "source_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-ar8-exact-37",
+    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research"
+  },
+  {
     "slug": "2026-12-anti-ramsey-partition-exact",
     "aixiv_id": "2612.09094",
     "title": "Exact Determination of the Anti-Ramsey Partition Number ar*(7) = 17 and Universal Minimum-Size Representative Obstructions",
