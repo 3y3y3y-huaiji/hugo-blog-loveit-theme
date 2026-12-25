@@ -102,6 +102,25 @@ jobs:
             - name: Docs Invariants
               run: pnpm run verify:docs
 
+            - name: Workflow Lint (actionlint + shellcheck)
+              run: |
+                  set -euo pipefail
+                  ACTIONLINT_VER="1.7.12"
+                  ACTIONLINT_SHA256="8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+                  TMP_DIR="$(mktemp -d)"
+                  trap 'rm -rf "$TMP_DIR"' EXIT
+                  curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VER}/actionlint_${ACTIONLINT_VER}_linux_amd64.tar.gz" -o "${TMP_DIR}/actionlint.tar.gz"
+                  echo "${ACTIONLINT_SHA256}  ${TMP_DIR}/actionlint.tar.gz" | sha256sum -c -
+                  tar -xzf "${TMP_DIR}/actionlint.tar.gz" -C "$TMP_DIR" actionlint
+                  "${TMP_DIR}/actionlint" -no-color
+
+            - name: Workflow Security Audit (zizmor)
+              uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+              with:
+                  offline: true
+                  inputs: .github/workflows
+                  advanced-security: false
+
     content:
         name: Content Contract & Tests
         runs-on: ubuntu-latest
