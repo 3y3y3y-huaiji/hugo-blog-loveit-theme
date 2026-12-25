@@ -15,7 +15,7 @@ categories = ["工程思考"]
 
 最早为了数清楚内存分配，我偷懒在程序里挂了个 `#[global_allocator]`，套了一层 `CountingAlloc`，每次分配顺手做一次 `AtomicUsize::fetch_add`。跑完一看数字不对劲：这哪是在测速，分明是把电子秤焊在了百米运动员的脚踝上，光原子计数的开销就在 x86 上平白多灌了 8.1 到 15.5 ms 的噪声。数据当场作废。最后乖乖拆成两套构建：耗时全部用完全无插桩的二进制裸跑，分配次数和字节数则交给独立的 `bench_alloc_only` 去数。
 
-![AI 绕过 Rust 借用检查器的经典写法](/images/posts/ai-vs-rust-borrow-checker.jpg)
+![AI 绕过 Rust 借用检查器的经典写法](/images/posts/ai-vs-rust-borrow-checker.webp)
 
 台子重新搭好，规则极简：在 `Intel(R) Xeon(R) 6985P-C` 双核 vCPU 机器上，用 `rustc 1.101.0 (4fe83d837 2026-12-22)` 开启 `-C opt-level=3`，对比 `OpenJDK 17.0.21.1`。任务是解析 50 万行 `ts|route|region|status|latency` 日志，按 `route` 累加 `latency`。所有变体都只用最朴素的默认 `HashMap::new()` 或 `new HashMap<>()`，全部校验和均为 `125748400`；Java 侧按常规做法先做 5 轮 JIT 预热，再取 5 轮最快与中位成绩。
 
