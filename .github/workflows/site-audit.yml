@@ -8,8 +8,13 @@ on:
                 required: false
                 default: '/,/2026/12/25/why-ai-written-rust-loses-to-java/'
                 type: string
+            run_lighthouse:
+                description: '运行 Google Lighthouse 移动/桌面体验测试'
+                required: false
+                default: true
+                type: boolean
             inspect_cloudflare:
-                description: '同时只读巡检 Cloudflare Pages 配置与 Token 权限边界'
+                description: '同时只读巡检 Cloudflare Pages、Zone 开关与 Token 权限边界'
                 required: false
                 default: true
                 type: boolean
@@ -24,6 +29,7 @@ concurrency:
 jobs:
     lighthouse:
         name: Google Lighthouse (Mobile & Desktop)
+        if: ${{ inputs.run_lighthouse != false }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
@@ -146,12 +152,12 @@ jobs:
                   retention-days: 7
 
     cloudflare-inspect:
-        name: Cloudflare Pages Read-Only Inspect
+        name: Cloudflare Pages & Zone Read-Only Inspect
         if: ${{ inputs.inspect_cloudflare != false }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
-            - name: Inspect Cloudflare Token Scope & Pages Config
+            - name: Inspect Cloudflare Token Scope, Pages & Zone Settings
               env:
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
                   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -175,13 +181,111 @@ jobs:
                       return { status: res.status, success: Boolean(body.success), body };
                   };
 
+                  const INTERESTING_SETTINGS = new Set([
+                      'ssl',
+                      'always_use_https',
+                      'automatic_https_rewrites',
+                      'min_tls_version',
+                      'tls_1_3',
+                      'http3',
+                      '0rtt',
+                      'brotli',
+                      'early_hints',
+                      'security_header',
+                      'cache_level',
+                      'browser_cache_ttl',
+                      'always_online',
+                      'rocket_loader',
+                      'minify',
+                      'polish',
+                      'webp',
+                      'email_obfuscation',
+                      'hotlink_protection',
+                      'security_level',
+                      'challenge_ttl',
+                      'speed_brain',
+                      'crawler_hints',
+                  ]);
+
                   (async () => {
                       const verify = await cfFetch('/user/tokens/verify');
                       const project = await cfFetch(`/accounts/${accountId}/pages/projects/sumingkai-blog`);
-                      const deployments = await cfFetch(
-                          `/accounts/${accountId}/pages/projects/sumingkai-blog/deployments?per_page=3`,
-                      );
                       const zones = await cfFetch('/zones?name=sumingkai.de5.net');
+                      const rum = await cfFetch(`/accounts/${accountId}/rum/site_info/list?per_page=10`);
+
+                      const zone = Array.isArray(zones.body?.result) ? zones.body.result[0] : null;
+                      const zoneId = zone?.id ?? null;
+
+                      let zoneSettings = { http_status: null, readable: false, settings: {}, editable_count: 0 };
+                      let botManagement = { http_status: null, readable: false, result: null };
+                      let crawlerHints = { http_status: null, readable: false, value: null };
+                      let dnsProbe = { http_status: null, readable: false, record_count: 0 };
+                      let rulesetsProbe = { http_status: null, readable: false, phases: [] };
+
+                      if (zoneId) {
+                          const [settingsRes, botRes, crawlerRes, dnsRes, rulesetsRes] = await Promise.all([
+                              cfFetch(`/zones/${zoneId}/settings`),
+                              cfFetch(`/zones/${zoneId}/bot_management`),
+                              cfFetch(`/zones/${zoneId}/flags/products/cache/changes`),
+                              cfFetch(`/zones/${zoneId}/dns_records?per_page=20`),
+                              cfFetch(`/zones/${zoneId}/rulesets`),
+                          ]);
+
+                          if (settingsRes.success && Array.isArray(settingsRes.body?.result)) {
+                              const picked = {};
+                              let editableCount = 0;
+                              for (const item of settingsRes.body.result) {
+                                  if (item.editable) editableCount += 1;
+                                  if (INTERESTING_SETTINGS.has(item.id)) {
+                                      picked[item.id] = {
+                                          value: item.value,
+                                          editable: Boolean(item.editable),
+                                      };
+                                  }
+                              }
+                              zoneSettings = {
+                                  http_status: settingsRes.status,
+                                  readable: true,
+                                  total_settings: settingsRes.body.result.length,
+                                  editable_count: editableCount,
+                                  settings: picked,
+                              };
+                          } else {
+                              zoneSettings = {
+                                  http_status: settingsRes.status,
+                                  readable: false,
+                                  error: settingsRes.body?.errors?.[0]?.message ?? null,
+                                  settings: {},
+                              };
+                          }
+
+                          botManagement = {
+                              http_status: botRes.status,
+                              readable: botRes.success,
+                              result: botRes.success ? botRes.body?.result : null,
+                              error: botRes.success ? null : (botRes.body?.errors?.[0]?.message ?? null),
+                          };
+
+                          crawlerHints = {
+                              http_status: crawlerRes.status,
+                              readable: crawlerRes.success,
+                              value: crawlerRes.success ? crawlerRes.body?.result : null,
+                          };
+
+                          dnsProbe = {
+                              http_status: dnsRes.status,
+                              readable: dnsRes.success,
+                              record_count: Array.isArray(dnsRes.body?.result) ? dnsRes.body.result.length : 0,
+                          };
+
+                          rulesetsProbe = {
+                              http_status: rulesetsRes.status,
+                              readable: rulesetsRes.success,
+                              phases: Array.isArray(rulesetsRes.body?.result)
+                                  ? [...new Set(rulesetsRes.body.result.map((r) => r.phase))]
+                                  : [],
+                          };
+                      }
 
                       const p = project.body?.result || {};
                       const summary = {
@@ -193,25 +297,32 @@ jobs:
                           pages_project: {
                               http_status: project.status,
                               name: p.name ?? null,
-                              subdomain: p.subdomain ?? null,
                               domains: p.domains ?? [],
                               production_branch: p.production_branch ?? null,
-                              latest_deployment: p.latest_deployment
-                                  ? {
-                                        environment: p.latest_deployment.environment,
-                                        created_on: p.latest_deployment.created_on,
-                                        stage: p.latest_deployment.latest_stage?.status ?? null,
-                                    }
-                                  : null,
                           },
-                          recent_deployments_count: Array.isArray(deployments.body?.result)
-                              ? deployments.body.result.length
-                              : 0,
-                          zone_api_access: {
-                              http_status: zones.status,
-                              accessible: zones.success && Array.isArray(zones.body?.result) && zones.body.result.length > 0,
-                              zones_found: Array.isArray(zones.body?.result) ? zones.body.result.length : 0,
+                          zone: zone
+                              ? {
+                                    name: zone.name,
+                                    status: zone.status,
+                                    plan: zone.plan?.name ?? null,
+                                    paused: Boolean(zone.paused),
+                                }
+                              : null,
+                          zone_settings: zoneSettings,
+                          bot_management: botManagement,
+                          crawler_hints: crawlerHints,
+                          rum_web_analytics: {
+                              http_status: rum.status,
+                              readable: rum.success,
+                              sites: Array.isArray(rum.body?.result)
+                                  ? rum.body.result.map((s) => ({
+                                        host: s.ruleset?.zone_name ?? s.site_name ?? null,
+                                        auto_install: Boolean(s.auto_install),
+                                    }))
+                                  : [],
                           },
+                          dns_probe: dnsProbe,
+                          rulesets_probe: rulesetsProbe,
                       };
 
                       fs.writeFileSync('cf-reports/cf-inspect.json', JSON.stringify(summary, null, 2));
