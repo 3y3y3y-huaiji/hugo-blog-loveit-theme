@@ -11,7 +11,7 @@ Actions 按职责拆成九条工作流：PR 治理与质量门禁、Pages 发布
 | [sync-issue-checklist.yml](../.github/workflows/sync-issue-checklist.yml) | push `main` | 解析提交消息中的 `Check:` / `Done:` / `Checklist:` 与 `Refs: #N`，自动勾选对应 GitHub Issue 待办条目并回写短 SHA | 自动更新 Roadmap / TODO Issue |
 | [agent-mention-guard.yml](../.github/workflows/agent-mention-guard.yml) | Issue 创建、评论创建、PR 创建 | 监听 `@androidpoeple-agent-bot` 提及，按 `author_association` 自动打 `agent-queue` + `maintainer-request` / `external-request` 标签 | Issue / PR 标签与外部请求透明提示 |
 | [pr-auto-merge.yml](../.github/workflows/pr-auto-merge.yml) | PR（opened/reopened/ready_for_review/labeled/unlabeled/synchronize） | 零 Zizmor 同仓自动合并门禁：校验白名单作者与受保护路径 `allow-gate-edit` 标签后，开启 SQUASH 自动合并 | 自动合并已就绪同仓 PR |
-| [pr-domino-refresh.yml](../.github/workflows/pr-domino-refresh.yml) | push `main`、每 30 分钟定时、手动 | 多米诺分支刷新：按 Docs/Leaf 优先与防饥饿排序，每轮最多刷新 2 个 `BEHIND` 同仓 PR | 刷新落后 PR 分支 |
+| [pr-domino-refresh.yml](../.github/workflows/pr-domino-refresh.yml) | push `main`、每 30 分钟定时、手动 | 多米诺 v3 显式依赖调度（`scripts/domino-refresh.ts`）：解析 `Depends on`/`Blocked by` DAG、瓶颈优先（下游解锁数降序）、环/外部依赖隔离、Root 在途保护与防饥饿提权、Leaf/Docs 文件不相交并行刷新 | 刷新落后 PR 分支 |
 | [pr-cleanup.yml](../.github/workflows/pr-cleanup.yml) | PR 关闭 | PR 合入 `main` 后自动删除同仓已合并分支（保护 `main`、`release/*`、`spike/*`） | 清理已合并远程分支 |
 | [codeql.yml](../.github/workflows/codeql.yml) | PR、push `main`、每周一 03:17 UTC、手动 | `javascript-typescript` SAST 静态安全分析并上传 SARIF | GitHub Security 告警 |
 | [scorecard.yml](../.github/workflows/scorecard.yml) | 分支保护变更、push `main`、每周一 04:23 UTC、手动 | OpenSSF Scorecard 供应链安全评分并上传 SARIF | OpenSSF Scorecard / SARIF |

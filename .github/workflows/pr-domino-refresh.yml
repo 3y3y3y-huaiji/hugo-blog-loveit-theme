@@ -15,17 +15,38 @@ concurrency:
 
 jobs:
     refresh:
-        name: Refresh Behind PR Branches
+        name: Refresh Behind PR Branches (Domino v3)
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
             contents: write
             pull-requests: write
         steps:
-            - name: Refresh Up to 2 Behind Same-Repo PRs
+            - name: Checkout Repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+            - name: Setup Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version: '24'
+                  cache: pnpm
+
+            - name: Install Dependencies
+              run: pnpm install --frozen-lockfile --ignore-scripts
+
+            - name: Build Domino Scheduler
+              run: pnpm run build:scripts
+
+            - name: Run Domino v3 Scheduler & Refresh Branches
               uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
               with:
                   script: |
+                      const { extractBlockedByRefs, selectDominoPlan } = require('./dist/domino-refresh.js');
                       const { owner, repo } = context.repo;
                       const fullRepo = `${owner}/${repo}`;
 
@@ -33,24 +54,45 @@ jobs:
                         `
                           query OpenPRs($owner: String!, $repo: String!) {
                             repository(owner: $owner, name: $repo) {
-                              pullRequests(states: [OPEN], first: 50, orderBy: { field: UPDATED_AT, direction: ASC }) {
+                              pullRequests(states: [OPEN], baseRefName: "main", first: 50, orderBy: { field: CREATED_AT, direction: ASC }) {
                                 nodes {
                                   number
                                   isDraft
+                                  isCrossRepository
+                                  mergeable
                                   mergeStateStatus
                                   updatedAt
                                   headRefOid
+                                  body
+                                  autoMergeRequest {
+                                    enabledAt
+                                  }
                                   headRepository {
                                     nameWithOwner
                                   }
-                                  labels(first: 20) {
-                                    nodes {
-                                      name
-                                    }
+                                  labels(first: 50) {
+                                    pageInfo { hasNextPage }
+                                    nodes { name }
                                   }
-                                  files(first: 20) {
+                                  files(first: 100) {
+                                    pageInfo { hasNextPage }
+                                    nodes { path }
+                                  }
+                                  commits(last: 1) {
                                     nodes {
-                                      path
+                                      commit {
+                                        statusCheckRollup {
+                                          state
+                                          contexts(first: 100) {
+                                            pageInfo { hasNextPage }
+                                            nodes {
+                                              __typename
+                                              ... on CheckRun { status conclusion }
+                                              ... on StatusContext { state }
+                                            }
+                                          }
+                                        }
+                                      }
                                     }
                                   }
                                 }
@@ -62,49 +104,104 @@ jobs:
                       );
 
                       const nodes = result?.repository?.pullRequests?.nodes ?? [];
-                      const nowMs = Date.now();
-                      const twoHoursMs = 2 * 60 * 60 * 1000;
+                      const knownOpenPrs = new Set(nodes.map((pr) => pr.number));
+                      const refsByPr = new Map();
+                      const externalRefsToQuery = new Set();
 
-                      const isGateHeavy = (pr) => {
-                        const paths = (pr.files?.nodes ?? []).map((f) => f.path);
-                        return paths.some(
-                          (p) =>
-                            p.startsWith('.github/workflows/') ||
-                            p.startsWith('scripts/check-') ||
-                            p.startsWith('scripts/verify-')
-                        );
-                      };
+                      for (const pr of nodes) {
+                        if (pr.isCrossRepository || pr.headRepository?.nameWithOwner !== fullRepo) continue;
+                        const refs = extractBlockedByRefs(pr.body || '');
+                        if (refs.length > 0) {
+                          refsByPr.set(pr.number, refs);
+                          for (const ref of refs) {
+                            if (!knownOpenPrs.has(ref)) {
+                              externalRefsToQuery.add(ref);
+                            }
+                          }
+                        }
+                      }
 
-                      const candidates = nodes
-                        .filter((pr) => {
-                          if (pr.isDraft) return false;
-                          if (pr.headRepository?.nameWithOwner !== fullRepo) return false;
-                          if (pr.mergeStateStatus !== 'BEHIND') return false;
-                          const labels = new Set((pr.labels?.nodes ?? []).map((l) => l.name));
-                          if (labels.has('do-not-merge') || labels.has('external-request')) return false;
-                          return true;
-                        })
-                        .sort((a, b) => {
-                          const aTime = Date.parse(a.updatedAt);
-                          const bTime = Date.parse(b.updatedAt);
-                          const aStarving = nowMs - aTime > twoHoursMs ? 0 : 1;
-                          const bStarving = nowMs - bTime > twoHoursMs ? 0 : 1;
-                          if (aStarving !== bStarving) return aStarving - bStarving;
+                      // 批量解析外部依赖 Issue/PR 状态（Fail-Closed：查询失败或缺失节点一律视为未关闭）
+                      const refState = new Map();
+                      for (const openNum of knownOpenPrs) {
+                        refState.set(openNum, 'OPEN');
+                      }
+                      const extList = [...externalRefsToQuery].sort((a, b) => a - b);
+                      if (extList.length > 0) {
+                        const aliases = extList
+                          .map(
+                            (n) =>
+                              `r_${n}: issueOrPullRequest(number: ${n}) { __typename ... on Issue { state } ... on PullRequest { state } }`
+                          )
+                          .join('\n');
+                        try {
+                          const blockerRes = await github.graphql(
+                            `query($owner: String!, $repo: String!) { repository(owner: $owner, name: $repo) { ${aliases} } }`,
+                            { owner, repo }
+                          );
+                          const repoObj = blockerRes?.repository ?? {};
+                          for (const n of extList) {
+                            const state = String(repoObj[`r_${n}`]?.state || '').toUpperCase();
+                            refState.set(n, state === 'CLOSED' || state === 'MERGED' ? 'CLOSED' : 'OPEN');
+                          }
+                        } catch (err) {
+                          core.warning(`Blocker state query failed (fail-closed as OPEN): ${err.message}`);
+                          for (const n of extList) {
+                            refState.set(n, 'OPEN');
+                          }
+                        }
+                      }
 
-                          const aTier = isGateHeavy(a) ? 1 : 0;
-                          const bTier = isGateHeavy(b) ? 1 : 0;
-                          if (aTier !== bTier) return aTier - bTier;
+                      const openBlockersByPr = {};
+                      for (const [prNum, refs] of refsByPr.entries()) {
+                        const stillOpen = refs.filter((n) => refState.get(n) !== 'CLOSED');
+                        if (stillOpen.length > 0) {
+                          openBlockersByPr[prNum] = stillOpen;
+                        }
+                      }
 
-                          return aTime - bTime;
-                        })
-                        .slice(0, 2);
+                      const normalizedPrs = nodes.map((pr) => {
+                        const rollup = pr.commits?.nodes?.[0]?.commit?.statusCheckRollup;
+                        return {
+                          number: pr.number,
+                          isDraft: Boolean(pr.isDraft),
+                          isCrossRepository: Boolean(pr.isCrossRepository) || pr.headRepository?.nameWithOwner !== fullRepo,
+                          mergeable: pr.mergeable,
+                          mergeStateStatus: pr.mergeStateStatus,
+                          updatedAt: pr.updatedAt,
+                          headRefOid: pr.headRefOid,
+                          body: pr.body || '',
+                          autoMergeEnabled: Boolean(pr.autoMergeRequest),
+                          labels: (pr.labels?.nodes ?? []).map((l) => l.name),
+                          labelsTruncated: Boolean(pr.labels?.pageInfo?.hasNextPage),
+                          changedFiles: (pr.files?.nodes ?? []).map((f) => f.path),
+                          filesTruncated: Boolean(pr.files?.pageInfo?.hasNextPage),
+                          rollupState: rollup?.state ?? null,
+                          statusContexts: rollup?.contexts?.nodes ?? [],
+                          contextsTruncated: Boolean(rollup?.contexts?.pageInfo?.hasNextPage),
+                        };
+                      });
 
-                      if (candidates.length === 0) {
-                        core.info('No eligible BEHIND same-repo PRs to refresh.');
+                      const plan = selectDominoPlan(normalizedPrs, {
+                        openBlockersByPr,
+                        maxRefreshes: 2,
+                      });
+
+                      core.info(
+                        `Domino v3 decision: reason=${plan.reason}, selected=[${plan.selected.join(', ')}], ` +
+                          `unblockCounts=${JSON.stringify(plan.dag.unblockCounts)}, ` +
+                          `cycleBlocked=${JSON.stringify(plan.dag.cycleBlocked)}, ` +
+                          `externalBlocked=${JSON.stringify(plan.dag.externalBlocked)}`
+                      );
+
+                      if (plan.selected.length === 0) {
                         return;
                       }
 
-                      for (const pr of candidates) {
+                      const prByNum = new Map(nodes.map((pr) => [pr.number, pr]));
+                      for (const prNum of plan.selected) {
+                        const pr = prByNum.get(prNum);
+                        if (!pr) continue;
                         try {
                           await github.rest.pulls.updateBranch({
                             owner,
@@ -112,7 +209,9 @@ jobs:
                             pull_number: pr.number,
                             expected_head_sha: pr.headRefOid,
                           });
-                          core.info(`Updated branch for PR #${pr.number} (head ${pr.headRefOid.slice(0, 7)}).`);
+                          core.info(
+                            `Updated branch for PR #${pr.number} (tier=${plan.tiers[pr.number]}, head=${pr.headRefOid.slice(0, 7)}).`
+                          );
                         } catch (err) {
                           if (err?.status === 422) {
                             core.info(`PR #${pr.number} returned 422 (race condition / head moved); ignoring.`);
