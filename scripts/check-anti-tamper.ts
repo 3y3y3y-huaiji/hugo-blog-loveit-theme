@@ -11,6 +11,9 @@ export const ALLOW_GATE_EDIT_LABEL = 'allow-gate-edit';
 
 export const PROTECTED_PATTERNS: readonly RegExp[] = [
     /^\.github\/workflows\//,
+    /^\.github\/codeql\//,
+    /^\.github\/zizmor\.yml$/,
+    /^\.github\/dependabot\.yml$/,
     /^AGENTS\.md$/,
     /^eslint\.config\.js$/,
     /^tsconfig(?:\.[^/]+)?\.json$/,

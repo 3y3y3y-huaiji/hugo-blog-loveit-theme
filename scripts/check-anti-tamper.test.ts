@@ -5,6 +5,9 @@ import { ALLOW_GATE_EDIT_LABEL, evaluateAntiTamper, isProtectedGatePath } from '
 
 test('isProtectedGatePath 正确识别受保护路径并放行单测文件', () => {
     assert.equal(isProtectedGatePath('.github/workflows/ci.yml'), true);
+    assert.equal(isProtectedGatePath('.github/zizmor.yml'), true);
+    assert.equal(isProtectedGatePath('.github/dependabot.yml'), true);
+    assert.equal(isProtectedGatePath('.github/codeql/codeql-config.yml'), true);
     assert.equal(isProtectedGatePath('AGENTS.md'), true);
     assert.equal(isProtectedGatePath('eslint.config.js'), true);
     assert.equal(isProtectedGatePath('tsconfig.scripts.json'), true);

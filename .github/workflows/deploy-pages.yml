@@ -20,7 +20,10 @@ concurrency:
 jobs:
     dispatch-after-automerge:
         name: Dispatch Deploy After Auto-Merge
-        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+        if: >-
+            github.event_name == 'workflow_run' &&
+            github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.event == 'pull_request'
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
@@ -66,6 +69,7 @@ jobs:
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: main
+                  fetch-depth: 0
                   persist-credentials: false
 
             - name: Setup pnpm

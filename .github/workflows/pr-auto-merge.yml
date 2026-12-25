@@ -74,6 +74,9 @@ jobs:
                         if (/\.test\.[^/]+$/.test(filename)) return false;
                         return (
                           filename.startsWith('.github/workflows/') ||
+                          filename.startsWith('.github/codeql/') ||
+                          filename === '.github/zizmor.yml' ||
+                          filename === '.github/dependabot.yml' ||
                           filename === 'AGENTS.md' ||
                           filename === 'eslint.config.js' ||
                           /^tsconfig[^/]*\.json$/.test(filename) ||

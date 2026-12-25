@@ -24,6 +24,27 @@ function createValidPublicDir(): string {
     write('robots.txt', 'User-agent: *\nSitemap: https://blog.sumingkai.de5.net/sitemap.xml\n');
     write('llms.txt', '# 安卓人的博客\n\n- Website: https://blog.sumingkai.de5.net/\n');
     write('404.html', '<html><body>404</body></html>');
+    write(
+        '_headers',
+        [
+            '/*',
+            '  X-Content-Type-Options: nosniff',
+            '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+            "  Content-Security-Policy-Report-Only: default-src 'self'",
+            '',
+            '/llms.txt',
+            '  Content-Type: text/plain; charset=utf-8',
+            '',
+        ].join('\n'),
+    );
+    write(
+        'site.webmanifest',
+        JSON.stringify({
+            name: '安卓人的博客',
+            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+        }),
+    );
+    write('icon-192.png', 'fake-png-content');
     write(path.join('posts', 'index.html'), '<html><body>posts</body></html>');
     write(path.join('about', 'index.html'), '<html><body>about</body></html>');
     return dir;
@@ -102,6 +123,42 @@ test('verifyBuild 支持生产构建带指纹的 zh-cn.search-data.min.<hash>.js
         );
         const { errors } = verifyBuild(dir);
         assert.deepEqual(errors, []);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('verifyBuild 能检出缺失或不完整的 public/_headers', () => {
+    const dir = createValidPublicDir();
+    try {
+        fs.rmSync(path.join(dir, '_headers'));
+        const missing = verifyBuild(dir);
+        assert.ok(missing.errors.some((msg) => msg.includes('public/_headers')));
+
+        fs.writeFileSync(path.join(dir, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n', 'utf8');
+        const incomplete = verifyBuild(dir);
+        assert.ok(incomplete.errors.some((msg) => msg.includes('Strict-Transport-Security')));
+        assert.ok(incomplete.errors.some((msg) => msg.includes('Content-Security-Policy')));
+        assert.ok(incomplete.errors.some((msg) => msg.includes('/llms.txt')));
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('verifyBuild 能检出非法 public/site.webmanifest 或缺失/空图标文件', () => {
+    const dir = createValidPublicDir();
+    try {
+        fs.writeFileSync(path.join(dir, 'icon-192.png'), '', 'utf8');
+        const emptyIcon = verifyBuild(dir);
+        assert.ok(emptyIcon.errors.some((msg) => msg.includes('public/icon-192.png')));
+
+        fs.rmSync(path.join(dir, 'icon-192.png'));
+        const missingIcon = verifyBuild(dir);
+        assert.ok(missingIcon.errors.some((msg) => msg.includes('public/icon-192.png')));
+
+        fs.writeFileSync(path.join(dir, 'site.webmanifest'), '{invalid', 'utf8');
+        const badJson = verifyBuild(dir);
+        assert.ok(badJson.errors.some((msg) => msg.includes('site.webmanifest 不是合法 JSON')));
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }

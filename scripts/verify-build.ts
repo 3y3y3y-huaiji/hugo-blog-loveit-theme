@@ -93,6 +93,55 @@ export function verifyBuild(
         if (!readText(path.join(publicDir, 'llms.txt')).includes(origin)) {
             errors.push(`public/llms.txt 缺少站点地址 ${origin}`);
         }
+
+        const headersPath = path.join(publicDir, '_headers');
+        if (!fs.existsSync(headersPath) || fs.statSync(headersPath).size === 0) {
+            errors.push('缺少产物文件：public/_headers');
+        } else {
+            const headersText = readText(headersPath);
+            for (const directive of [
+                'X-Content-Type-Options',
+                'Strict-Transport-Security',
+                'Content-Security-Policy',
+                '/llms.txt',
+            ]) {
+                if (!headersText.includes(directive)) {
+                    errors.push(`public/_headers 缺少必需声明：${directive}`);
+                }
+            }
+            if (!/Content-Security-Policy(?:-Report-Only)?\s*:/.test(headersText)) {
+                errors.push('public/_headers 缺少 Content-Security-Policy 或 Report-Only 响应头声明');
+            }
+        }
+
+        const manifestPath = path.join(publicDir, 'site.webmanifest');
+        if (!fs.existsSync(manifestPath) || fs.statSync(manifestPath).size === 0) {
+            errors.push('缺少产物文件：public/site.webmanifest');
+        } else {
+            try {
+                const manifest = JSON.parse(readText(manifestPath)) as { icons?: Array<{ src?: unknown }> };
+                if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+                    errors.push('public/site.webmanifest 必须是 JSON 对象');
+                } else {
+                    const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+                    for (const icon of icons) {
+                        const rawSrc = typeof icon?.src === 'string' ? icon.src.trim() : '';
+                        if (!rawSrc) {
+                            errors.push('public/site.webmanifest 中存在缺少 src 的 icon 项');
+                            continue;
+                        }
+                        const relIconPath = rawSrc.replace(/^\/+/, '').split('?')[0].split('#')[0];
+                        const iconFullPath = path.join(publicDir, relIconPath);
+                        if (!fs.existsSync(iconFullPath) || fs.statSync(iconFullPath).size === 0) {
+                            errors.push(`public/site.webmanifest 引用的图标不存在或为空：public/${relIconPath}`);
+                        }
+                    }
+                }
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                errors.push(`public/site.webmanifest 不是合法 JSON：${message}`);
+            }
+        }
     }
 
     return { errors };
@@ -114,7 +163,7 @@ export function main(): void {
         process.exit(1);
     }
     console.log(
-        '构建产物校验通过：首页、文章列表页、关于页、搜索索引、Sitemap、RSS、robots.txt、llms.txt 与 404 均存在',
+        '构建产物校验通过：首页、文章列表页、关于页、搜索索引、Sitemap、RSS、robots.txt、llms.txt、_headers、site.webmanifest 与 404 均存在',
     );
 }
 

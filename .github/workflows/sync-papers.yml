@@ -107,6 +107,12 @@ jobs:
                   echo "main HEAD: ${MAIN_SHA}"
                   echo "last successful deploy SHA: ${LAST_DEPLOY_SHA:-NONE}"
                   if [ "$MAIN_SHA" != "$LAST_DEPLOY_SHA" ]; then
+                    ACTIVE=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status in_progress --limit 1 --json databaseId --jq 'length')
+                    QUEUED=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status queued --limit 1 --json databaseId --jq 'length')
+                    if [ "$ACTIVE" -gt 0 ] || [ "$QUEUED" -gt 0 ]; then
+                      echo "已有进行中或排队中的 main 部署任务，跳过重复触发。"
+                      exit 0
+                    fi
                     echo "检测到 main 有未部署提交，自动触发 deploy-pages.yml..."
                     gh workflow run deploy-pages.yml --repo "$REPO_FULL" --ref main
                   else
