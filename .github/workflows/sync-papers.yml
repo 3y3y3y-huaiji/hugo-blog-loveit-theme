@@ -1,0 +1,114 @@
+name: Sync Papers from aixiv-research
+
+on:
+    schedule:
+        - cron: '17 */6 * * *'
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: sync-papers-index
+    cancel-in-progress: false
+
+jobs:
+    sync:
+        name: Sync Papers & Trigger Pending Deploy
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: write
+            pull-requests: write
+            actions: write
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+              with:
+                  version: 11.22.0
+
+            - name: Setup Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .ci-node-version
+                  cache: 'pnpm'
+
+            - name: Install Dependencies
+              run: pnpm install --frozen-lockfile --ignore-scripts
+
+            - name: Sync data/papers.json from aixiv-research
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: pnpm run sync:papers
+
+            - name: Push Branch & Open/Update PR if Changed
+              env:
+                  GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+                  REPO_FULL: ${{ github.repository }}
+              run: |
+                  set -euo pipefail
+                  if git diff --quiet -- data/papers.json; then
+                    echo "data/papers.json 无变化，跳过创建 PR。"
+                    exit 0
+                  fi
+
+                  BRANCH="chore/sync-papers"
+                  git config user.name "androidpoeple-agent-bot"
+                  git config user.email "358792544+androidpoeple-agent-bot@users.noreply.github.com"
+
+                  git checkout -B "$BRANCH"
+                  git add data/papers.json
+                  git commit -m "chore(papers): 自动同步 aixiv-research 论文与 DOI 清单"
+
+                  AUTH_B64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+                  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${AUTH_B64}" push --force-with-lease origin "HEAD:refs/heads/${BRANCH}"
+
+                  TOTAL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('data/papers.json','utf8')).length)")
+                  WITH_DOI=$(node -e "console.log(JSON.parse(require('fs').readFileSync('data/papers.json','utf8')).filter(p=>p.zenodo_doi).length)")
+
+                  BODY=$(cat << EOF
+                  ## 变更摘要
+
+                  - 由定时工作流 \`sync-papers.yml\` 自动从 \`androidpoeple-research-bot/aixiv-research\` 同步最新预印本元数据至 \`data/papers.json\`。
+                  - 当前共收录 ${TOTAL} 篇已分配 \`aixiv_id\` 的预印本，其中 ${WITH_DOI} 篇已具备 Zenodo Concept DOI。
+
+                  ## 验证结果
+
+                  - 自动执行 \`pnpm run sync:papers\` 完成增量无损合并（保留既有高版本号与既有 DOI）。
+                  - 后续将由 \`ci.yml\` 执行完整构建、内容契约与 E2E 校验，通过后进入同仓自动合并。
+                  EOF
+                  )
+
+                  EXISTING_PR=$(gh pr list --repo "$REPO_FULL" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+                  if [ -n "$EXISTING_PR" ]; then
+                    gh pr edit "$EXISTING_PR" --repo "$REPO_FULL" --body "$BODY"
+                    echo "已更新现有 PR #${EXISTING_PR}"
+                  else
+                    gh pr create \
+                      --repo "$REPO_FULL" \
+                      --base main \
+                      --head "$BRANCH" \
+                      --title "chore(papers): 自动同步 aixiv-research 论文与 DOI 清单" \
+                      --body "$BODY"
+                  fi
+
+            - name: Dispatch Cloudflare Pages Deploy if main Ahead of Last Deploy
+              env:
+                  GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+                  REPO_FULL: ${{ github.repository }}
+              run: |
+                  set -euo pipefail
+                  MAIN_SHA=$(gh api "repos/${REPO_FULL}/commits/main" --jq '.sha')
+                  LAST_DEPLOY_SHA=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+                  echo "main HEAD: ${MAIN_SHA}"
+                  echo "last successful deploy SHA: ${LAST_DEPLOY_SHA:-NONE}"
+                  if [ "$MAIN_SHA" != "$LAST_DEPLOY_SHA" ]; then
+                    echo "检测到 main 有未部署提交，自动触发 deploy-pages.yml..."
+                    gh workflow run deploy-pages.yml --repo "$REPO_FULL" --ref main
+                  else
+                    echo "线上部署已是最新 main，无需重复触发。"
+                  fi
