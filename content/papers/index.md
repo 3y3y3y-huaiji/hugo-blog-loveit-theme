@@ -6,6 +6,7 @@ author = "安卓人"
 description = "苏铭楷（安卓人）的可验证研究账本：收录经 Lean 4 证明内核与零浮点精确 Rust 校验器核验的预印本、Zenodo Concept DOI 归档与源码入口。"
 summary = "基于 Lean 4 证明内核、零浮点精确 Rust 校验器与 Zenodo Concept DOI 的预印本与开源归档索引。"
 keywords = ["ORCID", "aiXiv", "Zenodo", "DOI", "Lean 4", "形式化验证", "论文"]
+images = ["images/og-papers.png"]
 +++
 
 这里放的都是公开源码、经 Lean 4 证明内核或零浮点精确 Rust 校验器跑通的预印本；Zenodo Concept DOI 铸造完成后会自动补进表格（还没 DOI 的仍在队列里）。每一步推理和数值边界都摊在明处，想复现直接拉源码跑一遍。
