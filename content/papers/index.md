@@ -8,7 +8,7 @@ summary = "基于 Lean 4 证明内核、零浮点精确 Rust 校验器与 Zenodo
 keywords = ["ORCID", "aiXiv", "Zenodo", "DOI", "Lean 4", "形式化验证", "论文"]
 +++
 
-这里收的是我用确定性工具验过的研究账本：能过 Lean 4 证明内核、零浮点精确 Rust 校验器，并归档到 Zenodo Concept DOI 的，才放进这张表。“Zero trust 算是我的老祖师爷”——能过编译器的才算数。说白了就是“蚂蚁撼大树”，把每一步推理和数值边界摊在明处，谁想复现，直接拉源码跑一遍。
+这里放的都是公开源码、经 Lean 4 证明内核或零浮点精确 Rust 校验器跑通的预印本；Zenodo Concept DOI 铸造完成后会自动补进表格（还没 DOI 的仍在队列里）。每一步推理和数值边界都摊在明处，想复现直接拉源码跑一遍。
 
 {{< papers-index >}}
 
@@ -29,4 +29,4 @@ keywords = ["ORCID", "aiXiv", "Zenodo", "DOI", "Lean 4", "形式化验证", "论
 - 预印本平台：[`aixiv.online`](https://aixiv.online/)
 - 核心组织：[`Qedium`](https://github.com/Qedium)（[`criticalthinking.de5.net`](https://criticalthinking.de5.net/)） · [`fermix-lang`](https://github.com/fermix-lang)
 
-如果你在某篇预印本里抓到了确定的反例或证明缺口，直接给 [`androidpoeple-research-bot/aixiv-research`](https://github.com/androidpoeple-research-bot/aixiv-research) 提 Issue 或 PR 就行。
+要是在哪篇预印本里抓到了确定的反例或证明缺口，直接给 [`androidpoeple-research-bot/aixiv-research`](https://github.com/androidpoeple-research-bot/aixiv-research) 提 Issue 或 PR 就行。

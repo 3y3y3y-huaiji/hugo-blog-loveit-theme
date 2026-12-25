@@ -3,8 +3,8 @@ title = "为什么 AI 写的 Rust，经常跑不过 AI 写的 Java"
 date = 2026-12-25T17:30:00+08:00
 draft = false
 author = "安卓人"
-description = "当无状态局部函数撞上跨时间全局状态机：用 50 万行无插桩基准测试，看清 AI 写 Rust 时的局部最小改动如何一步步把性能送过 Java 17。"
-summary = "借用检查器逼出的不是零成本抽象，而是 .clone()、collect() 和 Arc<Mutex>。测了一遍 50 万行日志聚合，记录真正的拐点和背后的物理机制。"
+description = "用 50 万行无插桩日志聚合实测：AI 为了让 cargo check 变绿顺手塞进的 String、collect() 和 Arc<Mutex>，是怎么一步步把 Rust 写得比 Java 17 还慢 31%–32% 的。"
+summary = "借用检查器逼出的不是零成本抽象，而是 .clone()、collect() 和 Arc<Mutex>。测了一遍 50 万行日志聚合——顺便记下我自己先挂原子计数器翻的那次车。"
 tags = ["Rust", "Java", "AI", "性能", "编译器"]
 categories = ["工程思考"]
 +++

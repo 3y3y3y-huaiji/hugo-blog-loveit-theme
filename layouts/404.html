@@ -12,11 +12,13 @@
       <style>
         body { color: #000; background: #fff; }
         .hextra-error-h1 { border-right: 1px solid rgba(0, 0, 0, 0.3); }
+        .hextra-error-sub { color: #52525b; }
         a { color: #0070f3; text-decoration: none; }
         a:hover { text-decoration: underline; }
         @media (prefers-color-scheme: dark) {
           body { color: #fff; background: #000; }
           .hextra-error-h1 { border-right: 1px solid rgba(255, 255, 255, 0.3); }
+          .hextra-error-sub { color: #a1a1aa; }
           a { color: #60a5fa; }
         }
       </style>
@@ -28,7 +30,8 @@
           <h2 style="font-size:14px; font-weight:400; line-height:49px; margin:0;">页面不存在</h2>
         </div>
       </div>
-      <p style="margin-top:24px; font-size:14px;">
+      <p class="hextra-error-sub" style="margin-top:12px; font-size:13px;">这个路径没过编译检查。</p>
+      <p style="margin-top:20px; font-size:14px;">
         <a href="/">返回首页</a>
       </p>
     </main>
