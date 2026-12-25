@@ -1,31 +1,71 @@
 {{- $papers := hugo.Data.papers -}}
+{{- $featuredMeta := hugo.Data.papers_featured -}}
 {{- $total := len $papers -}}
 {{- $listed := 0 -}}
 {{- $withDoi := 0 -}}
+{{- $paperById := dict -}}
 {{- range $papers -}}
   {{- if .listed -}}{{- $listed = add $listed 1 -}}{{- end -}}
   {{- if .zenodo_doi -}}{{- $withDoi = add $withDoi 1 -}}{{- end -}}
+  {{- $paperById = merge $paperById (dict .aixiv_id .) -}}
 {{- end -}}
+{{- $featuredIds := slice -}}
+{{- range $featuredMeta -}}
+  {{- $featuredIds = $featuredIds | append .aixiv_id -}}
+{{- end -}}
+{{- $archivePapers := slice -}}
+{{- range $papers -}}
+  {{- if not (in $featuredIds .aixiv_id) -}}
+    {{- $archivePapers = $archivePapers | append . -}}
+  {{- end -}}
+{{- end -}}
+
 <p class="hx:text-sm hx:text-gray-600 hx:dark:text-gray-300">
   数据来源：<a href="https://github.com/androidpoeple-research-bot/aixiv-research"><code>aixiv-research</code></a>（<code>papers/*/aixiv.json</code> 单一数据源，同步至本站 <code>data/papers.json</code>）。当前共收录 <strong>{{ $total }}</strong> 篇预印本（<strong>{{ $listed }}</strong> 篇已上架 aiXiv，<strong>{{ $withDoi }}</strong> 篇已铸造 Zenodo Concept DOI）。
 </p>
-<table>
-  <thead>
-    <tr>
-      <th>论文标题</th>
-      <th>aiXiv</th>
-      <th>Zenodo Concept DOI</th>
-      <th>源码</th>
-    </tr>
-  </thead>
-  <tbody>
-    {{- range $papers }}
-    <tr>
-      <td>{{ .title }}{{ with .category }} <span class="hx:text-xs hx:opacity-70">(<code>{{ . }}</code>)</span>{{ end }}</td>
-      <td><a href="{{ .aixiv_url }}"><code>{{ .aixiv_id }}</code></a>{{ with .version }}<span class="hx:text-xs hx:opacity-70"> v{{ . }}</span>{{ end }}{{ if eq .listed false }}<br><span class="hx:text-xs hx:opacity-70">审核中</span>{{ end }}</td>
-      <td>{{ if .zenodo_doi }}<a href="https://doi.org/{{ .zenodo_doi }}"><code>{{ .zenodo_doi }}</code></a>{{ else }}<span class="hx:text-xs hx:opacity-70">排队自动铸造中</span>{{ end }}</td>
-      <td><a href="{{ .source_url }}">GitHub</a></td>
-    </tr>
+
+<h2>代表作与精选</h2>
+<div class="hx:mt-4 hx:mb-8 hx:grid hx:grid-cols-1 hx:gap-4">
+  {{- range $featuredMeta }}
+    {{- $p := index $paperById .aixiv_id -}}
+    {{- if $p }}
+  <div class="hx:rounded-xl hx:border hx:border-gray-200 hx:dark:border-neutral-800 hx:p-4">
+    <div class="hx:flex hx:flex-wrap hx:items-center hx:gap-2 hx:text-xs hx:text-gray-600 hx:dark:text-gray-300">
+      <span class="hx:rounded-md hx:bg-gray-100 hx:dark:bg-neutral-800 hx:px-2 hx:py-0.5 hx:font-medium">{{ .badge }}</span>
+      {{- with $p.category }}<code>{{ . }}</code>{{ end }}
+      <a href="{{ $p.aixiv_url }}"><code>aiXiv:{{ $p.aixiv_id }}</code></a>{{- with $p.version }}<span>v{{ . }}</span>{{ end }}
+      {{- if $p.zenodo_doi }}<span>·</span><a href="https://doi.org/{{ $p.zenodo_doi }}"><code>DOI</code></a>{{ end }}
+      <span>·</span><a href="{{ $p.source_url }}">GitHub 源码</a>
+    </div>
+    <div class="hx:mt-2 hx:font-semibold hx:leading-snug">{{ $p.title }}</div>
+    <p class="hx:mt-1.5 hx:mb-0 hx:text-sm hx:text-gray-700 hx:dark:text-gray-300">{{ .highlight }}</p>
+  </div>
     {{- end }}
-  </tbody>
-</table>
+  {{- end }}
+</div>
+
+<details class="hx:mt-6 hx:rounded-xl hx:border hx:border-gray-200 hx:dark:border-neutral-800 hx:p-4">
+  <summary class="hx:cursor-pointer hx:font-semibold">其余预印本归档（共 {{ len $archivePapers }} 篇，点击展开完整列表）</summary>
+  <div class="hx:mt-4 hx:overflow-x-auto">
+    <table>
+      <thead>
+        <tr>
+          <th>论文标题</th>
+          <th>aiXiv</th>
+          <th>Zenodo Concept DOI</th>
+          <th>源码</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{- range $archivePapers }}
+        <tr>
+          <td>{{ .title }}{{ with .category }} <span class="hx:text-xs hx:opacity-70">(<code>{{ . }}</code>)</span>{{ end }}</td>
+          <td><a href="{{ .aixiv_url }}"><code>{{ .aixiv_id }}</code></a>{{ with .version }}<span class="hx:text-xs hx:opacity-70"> v{{ . }}</span>{{ end }}{{ if eq .listed false }}<br><span class="hx:text-xs hx:opacity-70">审核中</span>{{ end }}</td>
+          <td>{{ if .zenodo_doi }}<a href="https://doi.org/{{ .zenodo_doi }}"><code>{{ .zenodo_doi }}</code></a>{{ else }}<span class="hx:text-xs hx:opacity-70">排队自动铸造中</span>{{ end }}</td>
+          <td><a href="{{ .source_url }}">GitHub</a></td>
+        </tr>
+        {{- end }}
+      </tbody>
+    </table>
+  </div>
+</details>
