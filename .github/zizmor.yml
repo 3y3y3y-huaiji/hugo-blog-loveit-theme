@@ -1,0 +1,7 @@
+rules:
+    dangerous-triggers:
+        ignore:
+            # 仅在 main 上轮询最新提交 SHA 并触发 workflow_dispatch，不拉取也不执行 PR 分支代码或产物
+            - deploy-pages.yml
+            # 显式固定 checkout ref: main，不执行 PR 分支代码，仅做只读提及分拣
+            - agent-mention-guard.yml
