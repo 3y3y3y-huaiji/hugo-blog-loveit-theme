@@ -29,6 +29,8 @@
   {{- range $featuredMeta }}
     {{- $p := index $paperById .aixiv_id -}}
     {{- if $p }}
+      {{- $bibKey := replace $p.aixiv_id "." "_" -}}
+      {{- $bibtex := printf "@misc{su2026_%s, title={%s}, author={Su, MingKai}, year={2026}, eprint={aiXiv:%s}, doi={%s}, url={%s}}" $bibKey $p.title $p.aixiv_id ($p.zenodo_doi | default "") $p.aixiv_url -}}
   <div class="hx:rounded-xl hx:border hx:border-gray-200 hx:dark:border-neutral-800 hx:p-4">
     <div class="hx:flex hx:flex-wrap hx:items-center hx:gap-2 hx:text-xs hx:text-gray-600 hx:dark:text-gray-300">
       <span class="hx:rounded-md hx:bg-gray-100 hx:dark:bg-neutral-800 hx:px-2 hx:py-0.5 hx:font-medium">{{ .badge }}</span>
@@ -36,6 +38,7 @@
       <a href="{{ $p.aixiv_url }}"><code>aiXiv:{{ $p.aixiv_id }}</code></a>{{- with $p.version }}<span>v{{ . }}</span>{{ end }}
       {{- if $p.zenodo_doi }}<span>·</span><a href="https://doi.org/{{ $p.zenodo_doi }}"><code>DOI</code></a>{{ else }}<span>·</span><span>DOI 铸造中</span>{{ end }}
       <span>·</span><a href="{{ $p.source_url }}">GitHub 源码</a>
+      <span>·</span><button type="button" class="paper-bibtex-btn" data-bibtex="{{ $bibtex }}">复制 BibTeX</button>
     </div>
     <div class="hx:mt-2 hx:font-semibold hx:leading-snug">{{ $p.title }}</div>
     <p class="hx:mt-1.5 hx:mb-0 hx:text-sm hx:text-gray-700 hx:dark:text-gray-300">{{ .highlight }}</p>
@@ -54,18 +57,38 @@
           <th>aiXiv</th>
           <th>Zenodo Concept DOI</th>
           <th>源码</th>
+          <th>引用</th>
         </tr>
       </thead>
       <tbody>
         {{- range $archivePapers }}
+          {{- $bibKey := replace .aixiv_id "." "_" -}}
+          {{- $bibtex := printf "@misc{su2026_%s, title={%s}, author={Su, MingKai}, year={2026}, eprint={aiXiv:%s}, doi={%s}, url={%s}}" $bibKey .title .aixiv_id (.zenodo_doi | default "") .aixiv_url -}}
         <tr>
           <td>{{ .title }}{{ with .category }} <span class="hx:text-xs hx:text-gray-600 hx:dark:text-gray-400">(<code>{{ . }}</code>)</span>{{ end }}</td>
           <td><a href="{{ .aixiv_url }}"><code>{{ .aixiv_id }}</code></a>{{ with .version }}<span class="hx:text-xs hx:text-gray-600 hx:dark:text-gray-400"> v{{ . }}</span>{{ end }}{{ if eq .listed false }}<br><span class="hx:text-xs hx:text-gray-600 hx:dark:text-gray-400">审核中</span>{{ end }}</td>
           <td>{{ if .zenodo_doi }}<a href="https://doi.org/{{ .zenodo_doi }}"><code>{{ .zenodo_doi }}</code></a>{{ else }}<span class="hx:text-xs hx:text-gray-600 hx:dark:text-gray-400">排队自动铸造中</span>{{ end }}</td>
           <td><a href="{{ .source_url }}">GitHub</a></td>
+          <td><button type="button" class="paper-bibtex-btn" data-bibtex="{{ $bibtex }}">复制 BibTeX</button></td>
         </tr>
         {{- end }}
       </tbody>
     </table>
   </div>
 </details>
+
+<script>
+  document.addEventListener("click", function (event) {
+    const btn = event.target.closest(".paper-bibtex-btn");
+    if (!btn || !navigator.clipboard) return;
+    const text = btn.getAttribute("data-bibtex");
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(function () {
+      const original = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(function () {
+        btn.textContent = original;
+      }, 2000);
+    });
+  });
+</script>
