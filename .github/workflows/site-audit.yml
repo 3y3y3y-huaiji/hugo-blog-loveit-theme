@@ -1,6 +1,8 @@
 name: Site Experience & Cloudflare Audit
 
 on:
+    schedule:
+        - cron: '13 5 * * 0'
     workflow_dispatch:
         inputs:
             paths:
@@ -327,6 +329,29 @@ jobs:
 
                       fs.writeFileSync('cf-reports/cf-inspect.json', JSON.stringify(summary, null, 2));
                       console.log(JSON.stringify(summary, null, 2));
+
+                      const expiresOn = summary.token_verify.expires_on;
+                      const summaryLines = [
+                          '## Cloudflare Token 巡检摘要',
+                          '',
+                          `- 状态：\`${summary.token_verify.status}\`（HTTP ${summary.token_verify.http_status}）`,
+                          `- 过期时间：\`${expiresOn ?? '未设置'}\``,
+                      ];
+                      if (expiresOn) {
+                          const expiresMs = Date.parse(expiresOn);
+                          if (Number.isFinite(expiresMs)) {
+                              const daysLeft = (expiresMs - Date.now()) / (24 * 60 * 60 * 1000);
+                              if (daysLeft < 14) {
+                                  const daysText = Math.max(0, Math.floor(daysLeft));
+                                  const warningMsg = `Cloudflare API Token 将在 ${daysText} 天内过期（expires_on: ${expiresOn}），请尽快轮换！`;
+                                  console.log(`::warning title=Cloudflare Token 即将过期::${warningMsg}`);
+                                  summaryLines.push('', `> **⚠️ 预警**：${warningMsg}`);
+                              }
+                          }
+                      }
+                      if (process.env.GITHUB_STEP_SUMMARY) {
+                          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summaryLines.join('\n')}\n`);
+                      }
                   })();
                   EOF
 

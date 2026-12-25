@@ -3,8 +3,6 @@ name: PR Domino Refresh
 on:
     push:
         branches: [main]
-    schedule:
-        - cron: '*/30 * * * *'
     workflow_dispatch:
 
 permissions: {}
@@ -29,11 +27,13 @@ jobs:
 
             - name: Setup pnpm
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+              with:
+                  version: 11.22.0
 
             - name: Setup Node.js
               uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
               with:
-                  node-version: '24'
+                  node-version-file: .ci-node-version
                   cache: pnpm
 
             - name: Install Dependencies
