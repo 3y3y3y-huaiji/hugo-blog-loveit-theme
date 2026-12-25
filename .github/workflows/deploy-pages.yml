@@ -4,24 +4,68 @@ on:
     push:
         branches:
             - main
+    workflow_run:
+        workflows:
+            - CI & Code Quality
+        types:
+            - completed
     workflow_dispatch:
 
-permissions:
-    contents: read
+permissions: {}
 
 concurrency:
-    group: deploy-cloudflare-pages
+    group: deploy-cloudflare-pages-${{ github.event_name == 'workflow_run' && 'dispatch' || 'deploy' }}
     cancel-in-progress: false
 
 jobs:
+    dispatch-after-automerge:
+        name: Dispatch Deploy After Auto-Merge
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            actions: write
+        steps:
+            - name: Dispatch Deploy if main Ahead of Last Deploy
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  REPO_FULL: ${{ github.repository }}
+              run: |
+                  set -euo pipefail
+                  LAST_DEPLOY_SHA=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+                  for i in $(seq 1 8); do
+                    MAIN_SHA=$(gh api "repos/${REPO_FULL}/commits/main" --jq '.sha')
+                    echo "[${i}/8] main=${MAIN_SHA} last_deploy=${LAST_DEPLOY_SHA:-NONE}"
+                    if [ "$MAIN_SHA" != "$LAST_DEPLOY_SHA" ]; then
+                      ACTIVE=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status in_progress --limit 1 --json databaseId --jq 'length')
+                      QUEUED=$(gh run list --repo "$REPO_FULL" --workflow deploy-pages.yml --branch main --status queued --limit 1 --json databaseId --jq 'length')
+                      if [ "$ACTIVE" -gt 0 ] || [ "$QUEUED" -gt 0 ]; then
+                        echo "已有进行中或排队中的 main 部署任务，跳过重复触发。"
+                        exit 0
+                      fi
+                      echo "检测到自动合并已落地 main，自动触发 deploy-pages.yml..."
+                      gh workflow run deploy-pages.yml --repo "$REPO_FULL" --ref main
+                      exit 0
+                    fi
+                    if [ "$i" -lt 8 ]; then
+                      sleep 5
+                    fi
+                  done
+                  echo "main 未产生新的未部署提交，跳过部署。"
+
     deploy:
         name: Build & Deploy Cloudflare Pages
+        if: github.event_name != 'workflow_run'
         runs-on: ubuntu-latest
         timeout-minutes: 15
+        permissions:
+            contents: read
         steps:
             - name: Checkout Repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
+                  ref: main
                   persist-credentials: false
 
             - name: Setup pnpm
