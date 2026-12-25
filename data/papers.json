@@ -123,7 +123,7 @@
     "license": "CC-BY-4.0",
     "aixiv_url": "https://aixiv.online/abs/2612.07860",
     "source_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael",
-    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael"
+    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research"
   },
   {
     "slug": "2026-12-ecdlp-structural-obstructions",
@@ -151,7 +151,7 @@
     "license": "CC-BY-4.0",
     "aixiv_url": "https://aixiv.online/abs/2612.07499",
     "source_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy",
-    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy"
+    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research"
   },
   {
     "slug": "2026-12-triangular-j1j2-hex7",
@@ -165,7 +165,7 @@
     "license": "CC-BY-4.0",
     "aixiv_url": "https://aixiv.online/abs/2612.07486",
     "source_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7",
-    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7"
+    "repo": "https://github.com/androidpoeple-research-bot/aixiv-research"
   },
   {
     "slug": "2026-12-pattern-soliton-sos-lean4",

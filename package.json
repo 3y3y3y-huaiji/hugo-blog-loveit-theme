@@ -15,7 +15,7 @@
         "typecheck": "pnpm run typecheck:scripts && pnpm run typecheck:e2e",
         "format": "prettier --write \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
         "format:check": "prettier --check \"scripts/**/*.ts\" \"e2e/**/*.ts\" \"playwright.config.ts\" \"*.{js,json,jsonc}\" \".github/**/*.yml\"",
-        "test": "pnpm run build:scripts && node --test dist/verify-content.test.js dist/verify-build.test.js dist/verify-docs.test.js dist/check-anti-tamper.test.js dist/check-pr-body.test.js dist/check-agent-guard.test.js dist/sync-issue-checklist.test.js dist/serve-public.test.js dist/domino-refresh.test.js",
+        "test": "pnpm run build:scripts && node --test dist/verify-content.test.js dist/verify-build.test.js dist/verify-docs.test.js dist/check-anti-tamper.test.js dist/check-pr-body.test.js dist/check-agent-guard.test.js dist/sync-issue-checklist.test.js dist/serve-public.test.js dist/domino-refresh.test.js dist/sync-papers.test.js",
         "verify:content": "pnpm run build:scripts && node dist/verify-content.js",
         "verify:build": "pnpm run build:scripts && node dist/verify-build.js",
         "verify:docs": "pnpm run build:scripts && node dist/verify-docs.js",
@@ -30,7 +30,8 @@
         "e2e:install": "playwright install chromium",
         "build": "hugo --gc --minify",
         "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run verify:content && pnpm run verify:docs",
-        "check:full": "pnpm run check && pnpm run build && pnpm run verify:build"
+        "check:full": "pnpm run check && pnpm run build && pnpm run verify:build",
+        "sync:papers": "pnpm run build:scripts && node dist/sync-papers.js"
     },
     "repository": {
         "type": "git",
