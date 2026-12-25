@@ -36,6 +36,7 @@ export function verifyBuild(
         'sitemap.xml',
         'index.xml',
         'robots.txt',
+        'llms.txt',
         '404.html',
         path.join('posts', 'index.html'),
         path.join('about', 'index.html'),
@@ -60,6 +61,9 @@ export function verifyBuild(
         }
         if (/localhost:1313|example\.org/.test(indexHtml)) {
             errors.push('首页仍包含 localhost 或 example.org，构建使用了错误的 baseURL');
+        }
+        if (!indexHtml.includes('application/ld+json')) {
+            errors.push('首页缺少 Schema.org JSON-LD 结构化数据（application/ld+json）');
         }
 
         try {
@@ -86,6 +90,9 @@ export function verifyBuild(
         if (!readText(path.join(publicDir, 'robots.txt')).includes('Sitemap:')) {
             errors.push('public/robots.txt 缺少 Sitemap 声明');
         }
+        if (!readText(path.join(publicDir, 'llms.txt')).includes(origin)) {
+            errors.push(`public/llms.txt 缺少站点地址 ${origin}`);
+        }
     }
 
     return { errors };
@@ -106,7 +113,9 @@ export function main(): void {
         }
         process.exit(1);
     }
-    console.log('构建产物校验通过：首页、文章列表页、关于页、搜索索引、Sitemap、RSS、robots.txt 与 404 均存在');
+    console.log(
+        '构建产物校验通过：首页、文章列表页、关于页、搜索索引、Sitemap、RSS、robots.txt、llms.txt 与 404 均存在',
+    );
 }
 
 if (require.main === module) {

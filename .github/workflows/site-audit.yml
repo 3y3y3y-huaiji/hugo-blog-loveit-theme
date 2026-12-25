@@ -1,0 +1,227 @@
+name: Site Experience & Cloudflare Audit
+
+on:
+    workflow_dispatch:
+        inputs:
+            paths:
+                description: '要测试的站内路径（逗号分隔）'
+                required: false
+                default: '/,/2026/12/25/why-ai-written-rust-loses-to-java/'
+                type: string
+            inspect_cloudflare:
+                description: '同时只读巡检 Cloudflare Pages 配置与 Token 权限边界'
+                required: false
+                default: true
+                type: boolean
+
+permissions:
+    contents: read
+
+concurrency:
+    group: site-audit
+    cancel-in-progress: true
+
+jobs:
+    lighthouse:
+        name: Google Lighthouse (Mobile & Desktop)
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Checkout Repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Setup Node.js
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .ci-node-version
+
+            - name: Run Google Lighthouse Audits
+              env:
+                  SITE_ORIGIN: 'https://blog.sumingkai.de5.net'
+                  TARGET_PATHS: ${{ inputs.paths || '/,/2026/12/25/why-ai-written-rust-loses-to-java/' }}
+              run: |
+                  mkdir -p audit-reports
+                  node - << 'EOF'
+                  const { execFileSync } = require('node:child_process');
+                  const fs = require('node:fs');
+                  const path = require('node:path');
+
+                  const origin = process.env.SITE_ORIGIN.replace(/\/$/, '');
+                  const rawPaths = (process.env.TARGET_PATHS || '/').split(',').map((s) => s.trim()).filter(Boolean);
+                  const chromeFlags = '--headless=new --no-sandbox --disable-dev-shm-usage';
+                  const results = [];
+
+                  for (const relPath of rawPaths) {
+                      const normalizedPath = relPath.startsWith('/') ? relPath : `/${relPath}`;
+                      const url = `${origin}${normalizedPath}`;
+                      const slug = normalizedPath.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'home';
+
+                      for (const formFactor of ['mobile', 'desktop']) {
+                          const outFile = path.join('audit-reports', `${slug}-${formFactor}.json`);
+                          const args = [
+                              '--yes',
+                              'lighthouse@12',
+                              url,
+                              '--output=json',
+                              `--output-path=${outFile}`,
+                              `--chrome-flags=${chromeFlags}`,
+                              '--quiet',
+                          ];
+                          if (formFactor === 'desktop') {
+                              args.push('--preset=desktop');
+                          }
+                          console.log(`Running Lighthouse (${formFactor}) on ${url}...`);
+                          execFileSync('npx', args, { stdio: 'inherit' });
+
+                          const report = JSON.parse(fs.readFileSync(outFile, 'utf8'));
+                          const score = (id) => {
+                              const s = report.categories?.[id]?.score;
+                              return typeof s === 'number' ? Math.round(s * 100) : null;
+                          };
+                          const metric = (id) => report.audits?.[id]?.displayValue ?? 'N/A';
+
+                          const failingAudits = Object.values(report.audits || {})
+                              .filter(
+                                  (a) =>
+                                      typeof a.score === 'number' &&
+                                      a.score < 0.9 &&
+                                      a.scoreDisplayMode !== 'notApplicable' &&
+                                      a.scoreDisplayMode !== 'informative',
+                              )
+                              .sort((a, b) => a.score - b.score)
+                              .slice(0, 8)
+                              .map((a) => ({
+                                  id: a.id,
+                                  title: a.title,
+                                  score: Math.round(a.score * 100),
+                                  displayValue: a.displayValue ?? '',
+                              }));
+
+                          results.push({
+                              path: normalizedPath,
+                              url,
+                              formFactor,
+                              scores: {
+                                  performance: score('performance'),
+                                  accessibility: score('accessibility'),
+                                  bestPractices: score('best-practices'),
+                                  seo: score('seo'),
+                              },
+                              metrics: {
+                                  fcp: metric('first-contentful-paint'),
+                                  lcp: metric('largest-contentful-paint'),
+                                  tbt: metric('total-blocking-time'),
+                                  cls: metric('cumulative-layout-shift'),
+                                  si: metric('speed-index'),
+                              },
+                              failingAudits,
+                          });
+                      }
+                  }
+
+                  fs.writeFileSync('audit-reports/audit-summary.json', JSON.stringify(results, null, 2));
+                  console.log(JSON.stringify(results, null, 2));
+
+                  const lines = [
+                      '## Google Lighthouse Site Experience Report',
+                      '',
+                      '| Page | Device | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS |',
+                      '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+                  ];
+                  for (const r of results) {
+                      lines.push(
+                          `| \`${r.path}\` | ${r.formFactor} | ${r.scores.performance} | ${r.scores.accessibility} | ${r.scores.bestPractices} | ${r.scores.seo} | ${r.metrics.fcp} | ${r.metrics.lcp} | ${r.metrics.tbt} | ${r.metrics.cls} |`,
+                      );
+                  }
+                  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join('\n')}\n`);
+                  EOF
+
+            - name: Upload Lighthouse Reports
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: lighthouse-reports
+                  path: audit-reports/
+                  retention-days: 7
+
+    cloudflare-inspect:
+        name: Cloudflare Pages Read-Only Inspect
+        if: ${{ inputs.inspect_cloudflare != false }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Inspect Cloudflare Token Scope & Pages Config
+              env:
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+              run: |
+                  mkdir -p cf-reports
+                  node - << 'EOF'
+                  const fs = require('node:fs');
+
+                  const token = process.env.CLOUDFLARE_API_TOKEN;
+                  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+                  if (!token || !accountId) {
+                      console.error('Missing Cloudflare secrets.');
+                      process.exit(1);
+                  }
+
+                  const cfFetch = async (endpoint) => {
+                      const res = await fetch(`https://api.cloudflare.com/client/v4${endpoint}`, {
+                          headers: { Authorization: `Bearer ${token}` },
+                      });
+                      const body = await res.json().catch(() => ({}));
+                      return { status: res.status, success: Boolean(body.success), body };
+                  };
+
+                  (async () => {
+                      const verify = await cfFetch('/user/tokens/verify');
+                      const project = await cfFetch(`/accounts/${accountId}/pages/projects/sumingkai-blog`);
+                      const deployments = await cfFetch(
+                          `/accounts/${accountId}/pages/projects/sumingkai-blog/deployments?per_page=3`,
+                      );
+                      const zones = await cfFetch('/zones?name=sumingkai.de5.net');
+
+                      const p = project.body?.result || {};
+                      const summary = {
+                          token_verify: {
+                              http_status: verify.status,
+                              status: verify.body?.result?.status ?? 'unknown',
+                              expires_on: verify.body?.result?.expires_on ?? null,
+                          },
+                          pages_project: {
+                              http_status: project.status,
+                              name: p.name ?? null,
+                              subdomain: p.subdomain ?? null,
+                              domains: p.domains ?? [],
+                              production_branch: p.production_branch ?? null,
+                              latest_deployment: p.latest_deployment
+                                  ? {
+                                        environment: p.latest_deployment.environment,
+                                        created_on: p.latest_deployment.created_on,
+                                        stage: p.latest_deployment.latest_stage?.status ?? null,
+                                    }
+                                  : null,
+                          },
+                          recent_deployments_count: Array.isArray(deployments.body?.result)
+                              ? deployments.body.result.length
+                              : 0,
+                          zone_api_access: {
+                              http_status: zones.status,
+                              accessible: zones.success && Array.isArray(zones.body?.result) && zones.body.result.length > 0,
+                              zones_found: Array.isArray(zones.body?.result) ? zones.body.result.length : 0,
+                          },
+                      };
+
+                      fs.writeFileSync('cf-reports/cf-inspect.json', JSON.stringify(summary, null, 2));
+                      console.log(JSON.stringify(summary, null, 2));
+                  })();
+                  EOF
+
+            - name: Upload Cloudflare Inspect Report
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: cloudflare-inspect
+                  path: cf-reports/
+                  retention-days: 7

@@ -1,4 +1,6 @@
+# Allow standard search engines and AI retrieval crawlers; full LLM index at /llms.txt
 User-agent: *
+Allow: /
 
 User-agent: MJ12bot
 Disallow: /

@@ -14,8 +14,8 @@ hasCJKLanguage = true
 
 [params]
   title = "安卓人的博客"
-  description = "安卓人的个人博客。"
-  keywords = ["个人博客", "技术博客", "Lean 4", "Mathlib4", "数学", "AI", "系统工程", "开源"]
+  description = "苏铭楷（安卓人）的个人博客与公开工作台：记录系统工程、Rust 与编译器实测、Lean 4 形式化验证、Fermix 语言、数学物理研究与多智能体实验。"
+  keywords = ["个人博客", "技术博客", "苏铭楷", "安卓人", "Lean 4", "Fermix", "Rust", "形式化验证", "数学", "AI", "系统工程", "开源"]
   images = ["images/og-cover.png"]
   mainSections = ["posts"]
   displayUpdatedDate = true
@@ -175,9 +175,18 @@ hasCJKLanguage = true
 [mediaTypes]
   [mediaTypes."text/plain"]
     suffixes = ["md"]
+  [mediaTypes."text/llms"]
+    suffixes = ["txt"]
+
+[outputFormats]
+  [outputFormats.LLMS]
+    mediaType = "text/llms"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
 
 [outputs]
-  home = ["HTML", "RSS"]
+  home = ["HTML", "RSS", "LLMS"]
   page = ["HTML"]
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]
