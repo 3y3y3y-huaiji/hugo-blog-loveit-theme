@@ -34,7 +34,7 @@
       <span class="hx:rounded-md hx:bg-gray-100 hx:dark:bg-neutral-800 hx:px-2 hx:py-0.5 hx:font-medium">{{ .badge }}</span>
       {{- with $p.category }}<code>{{ . }}</code>{{ end }}
       <a href="{{ $p.aixiv_url }}"><code>aiXiv:{{ $p.aixiv_id }}</code></a>{{- with $p.version }}<span>v{{ . }}</span>{{ end }}
-      {{- if $p.zenodo_doi }}<span>·</span><a href="https://doi.org/{{ $p.zenodo_doi }}"><code>DOI</code></a>{{ end }}
+      {{- if $p.zenodo_doi }}<span>·</span><a href="https://doi.org/{{ $p.zenodo_doi }}"><code>DOI</code></a>{{ else }}<span>·</span><span>DOI 铸造中</span>{{ end }}
       <span>·</span><a href="{{ $p.source_url }}">GitHub 源码</a>
     </div>
     <div class="hx:mt-2 hx:font-semibold hx:leading-snug">{{ $p.title }}</div>
