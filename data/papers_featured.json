@@ -1,0 +1,22 @@
+[
+  {
+    "aixiv_id": "2612.03230",
+    "badge": "量子纠错 · 刷新活表记录",
+    "highlight": "对照 Markus Grassl 活表刷新 10 个纯 qutrit EAQECC 最小距离下界（含 [[13,0,11;9]]_3 最优），经 Rust + Python + Magma + 纯内核 Lean 4 多重核验。"
+  },
+  {
+    "aixiv_id": "2612.09079",
+    "badge": "图论 · 全称闭式构造",
+    "highlight": "给出简洁的通用楔形 2-染色闭式构造，全称证明所有 r >= 1, k >= 1 的广义 Mycielskian 图均存在交替最短奇圈。"
+  },
+  {
+    "aixiv_id": "2612.09082",
+    "badge": "图论 · 无限族反例续作",
+    "highlight": "紧接 2612.09079，构造无限族无三角形迭代 Mycielskian 反例，彻底分离交替奇圈与 1-Mono-2-Colorability 性质。"
+  },
+  {
+    "aixiv_id": "2612.10260",
+    "badge": "极值组合 · 精确判定",
+    "highlight": "精确判定反拉姆齐划分数 ar*(8) = 37 并完成极值唯一性证明，零浮点分支定界 + Lean 4 纯内核证书端到端收口。"
+  }
+]
