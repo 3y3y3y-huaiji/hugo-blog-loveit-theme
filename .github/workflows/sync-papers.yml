@@ -47,7 +47,7 @@ jobs:
 
             - name: Push Branch & Open/Update PR if Changed
               env:
-                  GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+                  GH_TOKEN: ${{ secrets.CI_BOT_TOKEN || secrets.GITHUB_TOKEN }}
                   REPO_FULL: ${{ github.repository }}
               run: |
                   set -euo pipefail

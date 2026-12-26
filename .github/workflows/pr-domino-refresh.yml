@@ -45,6 +45,7 @@ jobs:
             - name: Run Domino v3 Scheduler & Refresh Branches
               uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
               with:
+                  github-token: ${{ secrets.CI_BOT_TOKEN || github.token }}
                   script: |
                       const { extractBlockedByRefs, selectDominoPlan } = require('./dist/domino-refresh.js');
                       const { owner, repo } = context.repo;
@@ -54,6 +55,11 @@ jobs:
                         `
                           query OpenPRs($owner: String!, $repo: String!) {
                             repository(owner: $owner, name: $repo) {
+                              defaultBranchRef {
+                                target {
+                                  oid
+                                }
+                              }
                               pullRequests(states: [OPEN], baseRefName: "main", first: 50, orderBy: { field: CREATED_AT, direction: ASC }) {
                                 nodes {
                                   number
@@ -63,6 +69,7 @@ jobs:
                                   mergeStateStatus
                                   updatedAt
                                   headRefOid
+                                  baseRefOid
                                   body
                                   autoMergeRequest {
                                     enabledAt
@@ -103,6 +110,7 @@ jobs:
                         { owner, repo }
                       );
 
+                      const mainHeadOid = result?.repository?.defaultBranchRef?.target?.oid ?? null;
                       const nodes = result?.repository?.pullRequests?.nodes ?? [];
                       const knownOpenPrs = new Set(nodes.map((pr) => pr.number));
                       const refsByPr = new Map();
@@ -179,6 +187,8 @@ jobs:
                           rollupState: rollup?.state ?? null,
                           statusContexts: rollup?.contexts?.nodes ?? [],
                           contextsTruncated: Boolean(rollup?.contexts?.pageInfo?.hasNextPage),
+                          hadResolvedBlocker: (refsByPr.get(pr.number)?.length ?? 0) > 0 && !(pr.number in openBlockersByPr),
+                          isBehindMain: Boolean(mainHeadOid && pr.baseRefOid && pr.baseRefOid !== mainHeadOid),
                         };
                       });
 

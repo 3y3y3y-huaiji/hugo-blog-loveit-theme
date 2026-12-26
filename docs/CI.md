@@ -52,7 +52,7 @@ Actions 按职责拆成十一条工作流：PR 治理与质量门禁、Pages 发
 | 名称 | 用途 |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | 受限自定义 Cloudflare API Token（Pages Edit），用于 `deploy-pages.yml` 与 `site-audit.yml` 只读巡检 |
-| `GH_PAT` | （可选）跨工作流触发 Token，用于 `sync-papers.yml` 创建同步 PR 并触发 `ci.yml` / `deploy-pages.yml` |
+| `CI_BOT_TOKEN` | （可选）最小权限 Fine-grained PAT（`Contents`/`Pull requests`/`Workflows` 读写），用于 `pr-auto-merge.yml`、`pr-domino-refresh.yml` 与 `sync-papers.yml` 跨工作流自动触发 CI/部署/多米诺 |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID，用于 `deploy-pages.yml` 与 `site-audit.yml` |
 
 ## 常见操作
