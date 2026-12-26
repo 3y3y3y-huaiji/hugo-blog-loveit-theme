@@ -16,11 +16,18 @@ function createValidPublicDir(): string {
 
     write(
         'index.html',
-        '<html><head><link rel="canonical" href="https://blog.sumingkai.de5.net/"><script type="application/ld+json">{"@context":"https://schema.org"}</script></head></html>',
+        '<html><head><meta property="og:description" content="安卓人的个人技术博客"><link rel="canonical" href="https://blog.sumingkai.de5.net/"><script type="application/ld+json">{"@context":"https://schema.org"}</script></head></html>',
     );
     write('zh-cn.search-data.json', JSON.stringify({ '/about/': { data: { '': '关于' }, title: '关于' } }));
     write('sitemap.xml', '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
-    write('index.xml', '<?xml version="1.0"?><rss version="2.0"></rss>');
+    write(
+        'index.xml',
+        '<?xml version="1.0"?><rss version="2.0"><channel><item><title>示例文章</title></item></channel></rss>',
+    );
+    write(
+        path.join('posts', 'index.xml'),
+        '<?xml version="1.0"?><rss version="2.0"><channel><item><title>示例文章</title></item></channel></rss>',
+    );
     write('robots.txt', 'User-agent: *\nSitemap: https://blog.sumingkai.de5.net/sitemap.xml\n');
     write('llms.txt', '# 安卓人的博客\n\n- Website: https://blog.sumingkai.de5.net/\n');
     write('404.html', '<html><body>404</body></html>');
@@ -159,6 +166,63 @@ test('verifyBuild 能检出非法 public/site.webmanifest 或缺失/空图标文
         fs.writeFileSync(path.join(dir, 'site.webmanifest'), '{invalid', 'utf8');
         const badJson = verifyBuild(dir);
         assert.ok(badJson.errors.some((msg) => msg.includes('site.webmanifest 不是合法 JSON')));
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('verifyBuild 能检出缺少 <item> 或非 XML 开头的 RSS 订阅源', () => {
+    const dir = createValidPublicDir();
+    try {
+        fs.writeFileSync(
+            path.join(dir, 'index.xml'),
+            '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>',
+            'utf8',
+        );
+        const emptyRootFeed = verifyBuild(dir);
+        assert.ok(emptyRootFeed.errors.some((msg) => msg.includes('public/index.xml') && msg.includes('<item>')));
+
+        fs.writeFileSync(
+            path.join(dir, 'index.xml'),
+            '<?xml version="1.0"?><rss version="2.0"><channel><item><title>ok</title></item></channel></rss>',
+            'utf8',
+        );
+        fs.writeFileSync(
+            path.join(dir, 'posts', 'index.xml'),
+            '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>',
+            'utf8',
+        );
+        const emptyPostsFeed = verifyBuild(dir);
+        assert.ok(
+            emptyPostsFeed.errors.some((msg) => msg.includes('public/posts/index.xml') && msg.includes('<item>')),
+        );
+
+        fs.writeFileSync(path.join(dir, 'posts', 'index.xml'), '<rss version="2.0"><item></item></rss>', 'utf8');
+        const noXmlHeader = verifyBuild(dir);
+        assert.ok(noXmlHeader.errors.some((msg) => msg.includes('public/posts/index.xml') && msg.includes('<?xml')));
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
+
+test('verifyBuild 能检出首页缺失、空白或仅含空格的 og:description', () => {
+    const dir = createValidPublicDir();
+    try {
+        fs.writeFileSync(
+            path.join(dir, 'index.html'),
+            '<html><head><meta property="og:description" content="   "><link rel="canonical" href="https://blog.sumingkai.de5.net/"><script type="application/ld+json">{}</script></head></html>',
+            'utf8',
+        );
+        const blankOg = verifyBuild(dir);
+        assert.ok(blankOg.errors.some((msg) => msg.includes('og:description')));
+
+        fs.writeFileSync(
+            path.join(dir, 'index.html'),
+            '<html><head><link rel="canonical" href="https://blog.sumingkai.de5.net/"><script type="application/ld+json">{}</script></head></html>',
+            'utf8',
+        );
+        const missingOg = verifyBuild(dir);
+        assert.ok(missingOg.errors.some((msg) => msg.includes('og:description')));
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }

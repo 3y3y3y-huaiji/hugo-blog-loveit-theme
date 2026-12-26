@@ -39,6 +39,7 @@ export function verifyBuild(
         'llms.txt',
         '404.html',
         path.join('posts', 'index.html'),
+        path.join('posts', 'index.xml'),
         path.join('about', 'index.html'),
     ];
 
@@ -65,6 +66,11 @@ export function verifyBuild(
         if (!indexHtml.includes('application/ld+json')) {
             errors.push('首页缺少 Schema.org JSON-LD 结构化数据（application/ld+json）');
         }
+        const ogDescTagMatch = indexHtml.match(/<meta\s+[^>]*property=["']og:description["'][^>]*>/i);
+        const ogDescContentMatch = ogDescTagMatch?.[0].match(/\bcontent=["']([^"']*)["']/i);
+        if (!ogDescContentMatch || ogDescContentMatch[1].trim().length === 0) {
+            errors.push('首页缺少非空的 og:description 元数据（<meta property="og:description" content="...">）');
+        }
 
         try {
             const searchIndex = JSON.parse(readText(path.join(publicDir, searchIndexName)));
@@ -84,8 +90,18 @@ export function verifyBuild(
         if (!readText(path.join(publicDir, 'sitemap.xml')).includes('<urlset')) {
             errors.push('public/sitemap.xml 缺少 <urlset>');
         }
-        if (!readText(path.join(publicDir, 'index.xml')).includes('<rss')) {
-            errors.push('public/index.xml 缺少 <rss>');
+        for (const rssRelPath of ['index.xml', path.join('posts', 'index.xml')]) {
+            const rssLabel = `public/${rssRelPath.replace(/\\/g, '/')}`;
+            const rssText = readText(path.join(publicDir, rssRelPath));
+            if (!rssText.trimStart().startsWith('<?xml')) {
+                errors.push(`${rssLabel} 未以 <?xml 开头`);
+            }
+            if (!rssText.includes('<rss')) {
+                errors.push(`${rssLabel} 缺少 <rss>`);
+            }
+            if (!/<item[\s>]/.test(rssText)) {
+                errors.push(`${rssLabel} 缺少任何 <item> 条目`);
+            }
         }
         if (!readText(path.join(publicDir, 'robots.txt')).includes('Sitemap:')) {
             errors.push('public/robots.txt 缺少 Sitemap 声明');
