@@ -4,3 +4,12 @@ allowBuilds:
 overrides:
   cross-spawn: '>=7.1.1 <8.0.0'
   minimatch: '>=11.0.10 <12.0.0'
+  basic-ftp: '>=6.2.4'
+  zod: '>=4.6.6'
+  '@opentelemetry/core': '>=2.8.0'
+  '@opentelemetry/instrumentation-pg': '>=0.73.0'
+  '@opentelemetry/instrumentation-mysql2': '>=0.67.0'
+  '@opentelemetry/instrumentation-knex': '>=0.65.0'
+  '@opentelemetry/instrumentation-mysql': '>=0.67.0'
+  '@opentelemetry/instrumentation-mongoose': '>=0.67.0'
+  '@opentelemetry/instrumentation-tedious': '>=0.40.0'
