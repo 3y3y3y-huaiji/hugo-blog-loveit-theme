@@ -58,8 +58,5 @@
         "typescript": "~6.0.3",
         "typescript-eslint": "^8.77.0",
         "wrangler": "^4.177.0"
-    },
-    "dependencies": {
-        "dotenv": "^18.0.10"
     }
 }

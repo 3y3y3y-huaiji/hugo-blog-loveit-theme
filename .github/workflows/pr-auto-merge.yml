@@ -72,7 +72,7 @@ jobs:
                       });
 
                       const isProtectedGatePath = (filename) => {
-                        if (/\.test\.[^/]+$/.test(filename)) return false;
+                        if (/\.test\.(?:ts|js|mjs|cjs)$/.test(filename)) return false;
                         return (
                           filename.startsWith('.github/workflows/') ||
                           filename.startsWith('.github/codeql/') ||
