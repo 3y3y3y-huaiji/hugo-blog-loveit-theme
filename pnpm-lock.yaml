@@ -11,10 +11,6 @@ overrides:
 importers:
 
   .:
-    dependencies:
-      dotenv:
-        specifier: ^18.0.10
-        version: 18.0.10
     devDependencies:
       '@playwright/test':
         specifier: ^1.66.1
@@ -1085,11 +1081,6 @@ packages:
   dotenv@16.3.1:
     resolution: {integrity: sha512-IPzF4w4/Rd94bA9imS68tZBaYyBWSCE47V1RGuMrB94iyTOIEwRmVL2x/4An+6mETpLrKJ5hQkB8W4kFAadeIQ==}
     engines: {node: '>=12'}
-
-  dotenv@18.0.10:
-    resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
-    engines: {node: '>=12'}
-    hasBin: true
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
@@ -2812,8 +2803,6 @@ snapshots:
       type-fest: 4.41.0
 
   dotenv@16.3.1: {}
-
-  dotenv@18.0.10: {}
 
   emoji-regex@8.0.0: {}
 
