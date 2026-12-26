@@ -33,6 +33,10 @@ export interface DominoPrInput {
     statusContexts?: readonly StatusCheckContext[] | null;
     rollupState?: string | null;
     contextsTruncated?: boolean;
+    /** 该 PR 声明过 Blocked-by/Depends-on 依赖，且所有依赖均已关闭/合并 */
+    hadResolvedBlocker?: boolean;
+    /** 该 PR 的基准提交落后于 main 最新提交 */
+    isBehindMain?: boolean;
 }
 
 export interface DependencyDag {
@@ -69,7 +73,7 @@ export interface DominoPlanOptions {
 }
 
 const FENCE_START_RE = /^\s*(`{3,}|~{3,})/;
-const BLOCKED_BY_CLAUSE_RE = /\b(?:blocked\s+by|depends\s+on)\s*:?\s*((?:(?:,|\band\b|&|\/|\s)*#\d+)+)/gi;
+const BLOCKED_BY_CLAUSE_RE = /\b(?:blocked[\s-]+by|depends[\s-]+on)\s*:?\s*((?:(?:,|\band\b|&|\/|\s)*#\d+)+)/gi;
 const ISSUE_NUM_RE = /#(\d+)/g;
 
 const BLOCKING_LABELS = new Set(['do-not-merge', 'external-request', 'status:blocked']);
@@ -545,7 +549,13 @@ export const selectDominoPlan = (prs: readonly DominoPrInput[], options: DominoP
         if (hasBlockingLabels(pr)) {
             continue;
         }
-        if (mergeState === 'UNSTABLE' || hasFailingStatusCheck(pr)) {
+        // 刚解锁的依赖 PR（依赖刚合并到 main 且当前分支仍落后于 main）即使在旧 main 上 CI 失败，也应允许刷新一次重跑
+        const isFreshlyUnblockedBehind =
+            Boolean(pr.hadResolvedBlocker) &&
+            Boolean(pr.isBehindMain) &&
+            (mergeState === 'BEHIND' || mergeState === 'BLOCKED');
+
+        if (!isFreshlyUnblockedBehind && (mergeState === 'UNSTABLE' || hasFailingStatusCheck(pr))) {
             continue;
         }
 
@@ -553,7 +563,7 @@ export const selectDominoPlan = (prs: readonly DominoPrInput[], options: DominoP
         tiers[pr.number] = tier;
         filesMap.set(pr.number, new Set((pr.changedFiles ?? []).map(normalizeRepoPath).filter(Boolean)));
 
-        const isBehind = mergeState === 'BEHIND';
+        const isBehind = mergeState === 'BEHIND' || isFreshlyUnblockedBehind;
         if (!isBehind) {
             const isExplicitlyUpToDate = mergeState !== '' && mergeState !== 'UNKNOWN';
             if (isExplicitlyUpToDate && tier === 'root' && hasActiveStatusCheck(pr)) {

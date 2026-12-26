@@ -155,3 +155,29 @@ test('selectDominoPlan 支持文件不相交并行刷新、Root 串行 k=1 与�
     assert.deepEqual(promoted.selected, [14]);
     assert.equal(promoted.reason, 'root-aging-promoted');
 });
+
+test('extractBlockedByRefs 支持连字符 Blocked-by 与 Depends-on 语法', () => {
+    const body = 'Blocked-by: #110\nDepends-on: #111, #112';
+    assert.deepEqual(extractBlockedByRefs(body), [110, 111, 112]);
+});
+
+test('selectDominoPlan 在前置依赖刚合并后自动刷新落后的 BLOCKED 下游 PR，但不重刷普通失败 PR', () => {
+    const freshlyUnblocked = makePr({
+        number: 111,
+        mergeStateStatus: 'BLOCKED',
+        hadResolvedBlocker: true,
+        isBehindMain: true,
+        statusContexts: [{ status: 'COMPLETED', conclusion: 'FAILURE' }],
+    });
+    const ordinaryFailed = makePr({
+        number: 112,
+        mergeStateStatus: 'BLOCKED',
+        hadResolvedBlocker: false,
+        isBehindMain: true,
+        statusContexts: [{ status: 'COMPLETED', conclusion: 'FAILURE' }],
+    });
+    const plan = selectDominoPlan([freshlyUnblocked, ordinaryFailed], {
+        nowMs: Date.parse('2026-12-26T00:10:00Z'),
+    });
+    assert.deepEqual(plan.selected, [111]);
+});
