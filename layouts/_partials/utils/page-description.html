@@ -1,0 +1,13 @@
+{{- $desc := "" -}}
+{{- with .Description -}}
+  {{- $desc = strings.TrimSpace (chomp .) -}}
+{{- end -}}
+{{- if $desc -}}
+  {{- $desc -}}
+{{- else if .IsHome -}}
+  {{- with .Site.Params.description -}}
+    {{- strings.TrimSpace (chomp .) -}}
+  {{- end -}}
+{{- else -}}
+  {{- .Summary | plainify | htmlUnescape | chomp | strings.TrimSpace -}}
+{{- end -}}
